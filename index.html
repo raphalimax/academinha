@@ -554,6 +554,10 @@
   .wk-day .bjj-btn{padding:5px 9px;font-size:12px;}
   .wk-day .bjj-btn:not(.on):not(.hint){border-color:var(--border);color:var(--text-faint);}
   .wk-day .bjj-btn.hint{border-style:dashed;}
+  .wk-go{flex-shrink:0;background:none;border:none;color:var(--text-dim);font:500 12px var(--font-body);padding:5px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
+  .today-panel.past{border-color:var(--rest);}
+  .today-panel.past .lbl{color:var(--rest);font-weight:600;display:flex;justify-content:space-between;align-items:center;}
+  .today-panel .lbl .link-btn{padding:0;font-size:12px;}
   .strava-today .act{border-color:rgba(252,82,0,.45);}
   .strava-today .act .t b{color:#fc5200;}
 </style>
@@ -975,21 +979,24 @@ function workoutsByDay(from, to){
   return out;
 }
 function weekdayIndexOf(dayKey){ const [y,m,d] = dayKey.split('-').map(Number); return (new Date(y, m-1, d).getDay() + 6) % 7; }
-// Treino escolhido para hoje: escolha explícita > o que já foi registrado hoje > o planejado.
+// Dia em que os registros caem: null = hoje; uma data AAAA-MM-DD = lançando um dia que passou (aberto pelo resumo da semana).
+let workDay = null;
+function curDay(){ return workDay || todayKey(); }
+function curIdx(){ return workDay ? weekdayIndexOf(workDay) : todayScheduleIndex(); }
+// Treino escolhido para o dia: escolha explícita > o que já foi registrado no dia > o planejado.
 // pick_<dia> = chave do treino ou 'plan'. Fica só no aparelho: depois do primeiro registro, os próprios dados dizem o treino.
-function todayChoice(){
-  const today = todayKey(), prog = PROGRAMS[activeProgram];
-  const pick = LS.get('pick_' + today);
+function choiceFor(day){
+  const prog = PROGRAMS[activeProgram];
+  const pick = LS.get('pick_' + day);
   if(pick === 'plan') return null;
   if(pick && prog.workouts[pick]) return pick;
-  const done = workoutsByDay(today, today)[today] || {};
+  const done = workoutsByDay(day, day)[day] || {};
   let best = null, n = 0;
   Object.keys(done).forEach(k => { const [p, w] = k.split(':'); if(p === activeProgram && done[k] > n){ best = w; n = done[k]; } });
   return best;  // null = segue o plano
 }
-function todayWorkoutKey(){
-  const c = todayChoice();
-  return c || plannedFor(todayScheduleIndex()).workout || null;
+function workoutKeyFor(day){
+  return choiceFor(day) || plannedFor(weekdayIndexOf(day)).workout || null;
 }
 function plannedFor(idx){ return PROGRAMS[activeProgram].schedule[idx]; }
 // Sugestão de check-in pelo Strava: atividade com nome de luta, ou (num dia planejado de jiu-jitsu, sem musculação registrada)
@@ -1239,10 +1246,10 @@ function renderDayRow(){
     const dk = dayKeyOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
     const on = !!trained[dk] || hasCheckin(dk, 'bjj');
     const chip = document.createElement('div');
-    chip.className = 'day-chip' + (i === selectedIndex ? ' active' : '') + (i === todayScheduleIndex() ? ' today' : '');
+    chip.className = 'day-chip' + (i === selectedIndex && (!workDay || (workDay >= from && workDay <= to)) ? ' active' : '') + (i === todayScheduleIndex() ? ' today' : '');
     chip.title = on ? 'Treinou neste dia' : '';
     chip.innerHTML = '<div class="lbl">'+d.short+'</div><div class="dot' + (on ? ' on' : '') + '"></div>';
-    chip.addEventListener('click', () => { selectedIndex = i; renderDayRow(); renderContent(); });
+    chip.addEventListener('click', () => { workDay = null; selectedIndex = i; renderDayRow(); renderContent(); });
     dayRow.appendChild(chip);
   });
 }
@@ -1254,8 +1261,9 @@ function truncateLabel(str, n){
 }
 
 function renderTodayPanel(){
-  const prog = PROGRAMS[activeProgram], planned = plannedFor(todayScheduleIndex());
-  const choice = todayChoice();
+  const today = curDay(), past = !!workDay;
+  const prog = PROGRAMS[activeProgram], planned = plannedFor(curIdx());
+  const choice = choiceFor(today);
   const panel = document.createElement('div');
   panel.className = 'today-panel';
   const chips = [];
@@ -1264,17 +1272,22 @@ function renderTodayPanel(){
     const active = choice ? choice === k : planned.workout === k;
     chips.push(`<button type="button" class="pick-chip ${active ? 'active' : ''}" data-pick="${k}">${esc(prog.workouts[k].name)}${planned.workout === k ? '<small>plano</small>' : ''}</button>`);
   });
-  const today = todayKey(), on = hasCheckin(today, 'bjj');
+  const on = hasCheckin(today, 'bjj');
   const hint = on ? null : stravaBjjHint(today);
-  let sub = on ? 'Check-in feito. Conta no resumo da semana.' : planned.bjj ? 'Dia de jiu-jitsu no plano.' : 'Foi ao jiu-jitsu hoje? Também conta, mesmo fora de terça e quinta.';
+  let sub = on ? 'Check-in feito. Conta no resumo da semana.' : planned.bjj ? 'Dia de jiu-jitsu no plano.' : past ? 'Foi ao jiu-jitsu neste dia?' : 'Foi ao jiu-jitsu hoje? Também conta, mesmo fora de terça e quinta.';
   if(hint){ const d = new Date(hint.start_local); sub = 'O Strava tem "' + esc(hint.name || SPORT_PT[hint.sport_type] || 'atividade') + '" às ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + '. Foi jiu-jitsu?'; }
-  panel.innerHTML = `<div class="lbl">Treino de hoje</div><div class="pick-row">${chips.join('')}</div>
+  const title = past ? 'Lançando ' + WEEKDAY_FULL[curIdx()] + ', ' + fmtDay(today) : 'Treino de hoje';
+  if(past) panel.classList.add('past');
+  panel.innerHTML = `<div class="lbl">${title}${past ? ' <button type="button" class="link-btn" data-role="back">Voltar para hoje</button>' : ''}</div><div class="pick-row">${chips.join('')}</div>
     <div class="bjj-row"><div><div class="t">Jiu-Jitsu</div><div class="s">${sub}</div></div>
     <button type="button" class="bjj-btn ${on ? 'on' : ''}" data-role="bjj">${on ? '✓ Fui' : 'Check-in'}</button></div>`;
   panel.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
     LS.set('pick_' + today, b.dataset.pick);
     renderContent();
   }));
+  if(past) panel.querySelector('[data-role="back"]').addEventListener('click', () => {
+    workDay = null; selectedIndex = todayScheduleIndex(); renderDayRow(); renderContent(); window.scrollTo(0, 0);
+  });
   panel.querySelector('[data-role="bjj"]').addEventListener('click', () => {
     setCheckin(today, 'bjj', !hasCheckin(today, 'bjj'));
     renderDayRow(); renderContent();
@@ -1283,15 +1296,17 @@ function renderTodayPanel(){
 }
 
 function renderContent(){
-  const isToday = selectedIndex === todayScheduleIndex();
+  if(workDay) selectedIndex = curIdx();
+  const isToday = !!workDay || selectedIndex === todayScheduleIndex();
   let day = PROGRAMS[activeProgram].schedule[selectedIndex];
   content.innerHTML = '';
 
   if(isToday){
     renderTodayPanel();
-    const wk = todayWorkoutKey();
+    const wk = workoutKeyFor(curDay());
     if(wk && wk !== day.workout) day = {workout: wk};
-  } else if(day.workout && day.workout !== todayWorkoutKey()){
+    else if(!wk) day = PROGRAMS[activeProgram].schedule[curIdx()];
+  } else if(day.workout && day.workout !== workoutKeyFor(todayKey())){
     const note = document.createElement('div');
     note.className = 'plan-note';
     note.innerHTML = `<span>Plano de ${esc(day.label.toLowerCase())}. Vai fazer este treino hoje?</span><button type="button" class="link-btn">Fazer hoje →</button>`;
@@ -1334,7 +1349,7 @@ function renderContent(){
 
   w.exercises.forEach((e, i) => {
     const id = exerciseId(day.workout, i);
-    const doneKey = 'done_' + todayKey() + '_' + id;
+    const doneKey = 'done_' + curDay() + '_' + id;
     const noteKey = 'note_' + id;
     const variantKey = 'variant_' + id;
     const isDone = LS.get(doneKey) === '1';
@@ -1388,7 +1403,7 @@ function renderContent(){
     card.querySelector('[data-role="check"]').addEventListener('click', (ev) => {
       ev.stopPropagation();
       const nowDone = LS.get(doneKey) === '1';
-      setDone(todayKey(), id, !nowDone);
+      setDone(curDay(), id, !nowDone);
       renderDayRow();
       card.classList.toggle('done', !nowDone);
       card.querySelector('[data-role="check"]').classList.toggle('checked', !nowDone);
@@ -1421,7 +1436,7 @@ function renderContent(){
     let extraRows = 0;
     const drawSets = () => {
       const name = card.querySelector('[data-role="name"]').textContent;
-      const today = todayKey();
+      const today = curDay();
       const log = getLog(today, id);
       const mine = log && log.n === name ? log.s : [];
       const prev = historyFor(name).filter(h => h.day < today).pop();
@@ -1439,7 +1454,7 @@ function renderContent(){
     setsBox.addEventListener('click', (ev) => ev.stopPropagation());
     setsBox.addEventListener('input', () => {
       const rows = [...setsBox.querySelectorAll('.set-row')].map(r => [...r.querySelectorAll('.set-in')].map(i => i.value));
-      setLog(todayKey(), id, card.querySelector('[data-role="name"]').textContent, rows);
+      setLog(curDay(), id, card.querySelector('[data-role="name"]').textContent, rows);
     });
     card.querySelector('[data-role="add-set"]').addEventListener('click', (ev) => { ev.stopPropagation(); extraRows++; drawSets(); });
     card.querySelector('[data-role="evo"]').addEventListener('click', (ev) => { ev.stopPropagation(); openEvolution(card.querySelector('[data-role="name"]').textContent); });
@@ -1462,7 +1477,7 @@ function updateProgress(w, workoutKey){
   const total = w.exercises.length;
   let done = 0;
   w.exercises.forEach((e,i) => {
-    if(LS.get('done_' + todayKey() + '_' + exerciseId(workoutKey,i)) === '1') done++;
+    if(LS.get('done_' + curDay() + '_' + exerciseId(workoutKey,i)) === '1') done++;
   });
   const fill = document.getElementById('progress-fill');
   const label = document.getElementById('progress-label');
@@ -1743,8 +1758,8 @@ const Strava = {
 function renderStravaToday(){
   const old = document.getElementById('strava-today');
   if(old) old.remove();
-  if(selectedIndex !== todayScheduleIndex()) return;
-  const today = Strava.acts().filter(a => a.day === todayKey());
+  if(!workDay && selectedIndex !== todayScheduleIndex()) return;
+  const today = Strava.acts().filter(a => a.day === curDay());
   if(!today.length) return;
   const box = document.createElement('div');
   box.id = 'strava-today'; box.className = 'strava-today';
@@ -1817,7 +1832,8 @@ function renderWeek(){
       : `<div class="w plan">${future ? 'Plano: ' + esc(planTxt) : (sd.workout || sd.bjj) ? 'Não registrado (plano: ' + esc(planTxt) + ')' : esc(planTxt)}</div>`;
     const hint = !ck && !future && stravaBjjHint(dk);
     const btn = future ? '' : `<button type="button" class="bjj-btn ${ck ? 'on' : ''} ${hint ? 'hint' : ''}" data-ck="${dk}" title="${hint ? 'O Strava registrou uma atividade neste dia' : 'Check-in de jiu-jitsu'}">${ck ? '✓ BJJ' : hint ? 'BJJ?' : '+ BJJ'}</button>`;
-    return `<div class="wk-day ${dk === today ? 'today' : ''}"><div class="d"><b>${sd.short}</b>${fmtDay(dk)}</div>${what}${btn}</div>`;
+    const go = future ? '' : `<button type="button" class="wk-go" data-go="${dk}" aria-label="${parts.length ? 'Ver ou editar' : 'Lançar treino'} de ${fmtDay(dk)}">${parts.length ? 'Editar' : 'Lançar'}</button>`;
+    return `<div class="wk-day ${dk === today ? 'today' : ''}"><div class="d"><b>${sd.short}</b>${fmtDay(dk)}</div>${what}${go}${btn}</div>`;
   });
 
   // Strava
@@ -1840,7 +1856,7 @@ function renderWeek(){
       <div class="stat"><div class="v">${withKcal.length ? Math.round(kcal).toLocaleString('pt-BR') : '—'}<small>kcal</small></div><div class="k">${acts.length} atividade(s), ${fmtDur(secs)}</div></div></div>`;
   }
   html += '<div class="field-label" style="margin-top:14px">Dia a dia</div><div class="wk-days">' + dayRows.join('') + '</div>'
-    + '<div class="muted-note">Conta o treino que você fez em cada dia, não o do calendário. Toque em BJJ para marcar ou desmarcar o check-in de um dia que passou.</div>';
+    + '<div class="muted-note">Conta o treino que você fez em cada dia, não o do calendário. Esqueceu de registrar? Toque em Lançar para registrar a musculação de um dia que passou, ou em BJJ para o check-in.</div>';
   if(order.length){
     html += '<div class="field-label" style="margin-top:14px">Séries por grupo muscular</div>'
       + order.map(g => `<div class="grp-row"><span class="n">${g}</span><span class="bar"><i style="width:${Math.round(groups[g]/max*100)}%"></i></span><span class="c">${groups[g]}</span></div>`).join('');
@@ -1850,6 +1866,12 @@ function renderWeek(){
   html += `<div class="muted-note">Séries contam o que você registrou (kg × reps). Exercício só marcado como feito, sem registro, conta as séries planejadas. ${logged && logged < sets ? (sets - logged) + ' de ' + sets + ' séries desta semana são planejadas, não registradas. ' : ''}Volume em kg soma só séries com carga e reps.</div>`;
   const body = document.getElementById('wk-body');
   body.innerHTML = html;
+  body.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+    workDay = b.dataset.go === todayKey() ? null : b.dataset.go;
+    selectedIndex = weekdayIndexOf(b.dataset.go);
+    weekOverlay.classList.remove('show');
+    renderDayRow(); renderContent(); window.scrollTo(0, 0);
+  }));
   body.querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', () => {
     setCheckin(b.dataset.ck, 'bjj', !hasCheckin(b.dataset.ck, 'bjj'));
     renderWeek(); renderDayRow(); if(b.dataset.ck === todayKey()) renderContent();
