@@ -497,6 +497,32 @@
   .evo-table td:first-child{color:var(--text);white-space:nowrap;}
   .evo-table td.num{text-align:right;color:var(--text);white-space:nowrap;}
   .evo-empty{font-size:13.5px;color:var(--text-dim);line-height:1.5;margin-top:14px;}
+
+  /* ---------- Resumo semanal + Strava ---------- */
+  .wk-nav{display:flex;align-items:center;justify-content:space-between;margin:-4px 0 12px;}
+  .wk-nav button{background:var(--card);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:999px;font-size:18px;cursor:pointer;}
+  .wk-nav button:disabled{opacity:.35;cursor:default;}
+  .wk-nav .wk-label{font-size:14px;font-weight:600;color:var(--text);}
+  .stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px;min-width:0;}
+  .stat .v{font-family:var(--font-head);font-size:22px;font-weight:600;color:var(--text);line-height:1.15;}
+  .stat .v small{font-family:var(--font-body);font-size:12px;font-weight:500;color:var(--text-dim);margin-left:2px;}
+  .stat .k{font-size:12px;color:var(--text-dim);margin-top:2px;}
+  .grp-row{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0;}
+  .grp-row .n{width:96px;flex-shrink:0;color:var(--text-dim);}
+  .grp-row .bar{flex:1;height:8px;background:var(--card);border-radius:99px;overflow:hidden;}
+  .grp-row .bar i{display:block;height:100%;background:var(--accent);border-radius:99px;}
+  .grp-row .c{width:28px;text-align:right;color:var(--text);font-variant-numeric:tabular-nums;}
+  .act{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:8px;}
+  .act .t{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-dim);}
+  .act .t b{color:var(--accent);font-weight:600;}
+  .act .nm{font-size:14.5px;font-weight:600;color:var(--text);margin:2px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .act .m{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--text-dim);}
+  .act .m span b{color:var(--text);font-weight:600;}
+  .muted-note{font-size:12px;color:var(--text-faint);line-height:1.45;margin-top:8px;}
+  .strava-today{margin:0 0 14px;}
+  .strava-today .act{border-color:rgba(252,82,0,.45);}
+  .strava-today .act .t b{color:#fc5200;}
 </style>
 </head>
 <body>
@@ -509,6 +535,8 @@
     <div class="head-btns">
     <button class="icon-btn" id="evo-btn" aria-label="Evolução de carga">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>
+    <button class="icon-btn" id="week-btn" aria-label="Resumo da semana">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="13"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
     </button>
     <button class="icon-btn" id="sync-btn" aria-label="Sincronização">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9h-1.3A7 7 0 1 0 4 14.9"/><path d="M8 17h8"/></svg>
@@ -556,6 +584,18 @@
     <select class="evo-select" id="evo-select" aria-label="Exercício"></select>
     <div id="evo-body"></div>
     <button class="close-btn" id="evo-close">Fechar</button>
+  </div>
+</div>
+
+<div class="overlay" id="week-overlay">
+  <div class="sheet">
+    <h2>Resumo da semana</h2>
+    <div class="wk-nav"><button id="wk-prev" aria-label="Semana anterior">&lsaquo;</button><span class="wk-label" id="wk-label"></span><button id="wk-next" aria-label="Próxima semana">&rsaquo;</button></div>
+    <div id="wk-body"></div>
+    <h3>Strava</h3>
+    <div id="strava-body"></div>
+    <div class="sync-msg" id="strava-msg"></div>
+    <button class="close-btn" id="week-close">Fechar</button>
   </div>
 </div>
 
@@ -1108,6 +1148,7 @@ function renderContent(){
         <p>${day.note}</p>
       </div>`;
     content.appendChild(card);
+    renderStravaToday();
     return;
   }
 
@@ -1248,6 +1289,7 @@ function renderContent(){
 
   content.appendChild(list);
   updateProgress(w, day.workout);
+  renderStravaToday();
 }
 
 function updateProgress(w, workoutKey){
@@ -1392,6 +1434,240 @@ document.getElementById('evo-btn').addEventListener('click', () => openEvolution
 evoSelect.addEventListener('change', renderEvolution);
 document.getElementById('evo-close').addEventListener('click', () => evoOverlay.classList.remove('show'));
 evoOverlay.addEventListener('click', (e) => { if(e.target === evoOverlay) evoOverlay.classList.remove('show'); });
+// ---------- Grupo muscular (para o resumo semanal) ----------
+// O programa 4x já traz o grupo; o 3x não, então o grupo sai do nome do exercício principal.
+const GROUP_RULES = [
+  [/tr[ií]ceps/i, 'Tríceps'], [/rosca/i, 'Bíceps'], [/panturrilha/i, 'Panturrilhas'],
+  [/abdominal|crunch|prancha/i, 'Core'], [/eleva[çc][ãa]o lateral|desenvolvimento|deltoide/i, 'Ombros'],
+  [/supino|chest press|peitoral|crucifixo|crossover|peck/i, 'Peito'], [/puxada|remada|barra fixa/i, 'Costas'],
+  [/hip thrust|gl[úu]te/i, 'Glúteos'], [/flexora|terra romeno|rdl|stiff/i, 'Posterior'],
+  [/leg press|extensora|agachamento|hack/i, 'Quadríceps']
+];
+function groupOf(e){
+  if(e.group) return e.group === 'Posterior/glúteos' ? 'Posterior' : e.group;
+  for(const [re, g] of GROUP_RULES) if(re.test(e.name)) return g;
+  return null; // cardio e afins não entram na conta de séries
+}
+
+// ---------- Strava (via Edge Function "strava" no Supabase) ----------
+const SPORT_PT = {Run:'Corrida', TrailRun:'Corrida trilha', VirtualRun:'Corrida esteira', Walk:'Caminhada', Hike:'Trilha',
+  WeightTraining:'Musculação', Workout:'Treino', Crossfit:'Crossfit', HighIntensityIntervalTraining:'HIIT',
+  Ride:'Pedal', VirtualRide:'Bike indoor', Swim:'Natação', Yoga:'Yoga', Elliptical:'Elíptico'};
+const RUN_TYPES = ['Run','TrailRun','VirtualRun'];
+function fmtDur(sec){
+  if(sec == null) return '—';
+  const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60);
+  return h ? h + 'h' + String(m).padStart(2,'0') : m + ' min';
+}
+function fmtPace(a){
+  if(!a.distance || !a.moving_time) return null;
+  const s = a.moving_time / (a.distance/1000);
+  return Math.floor(s/60) + ':' + String(Math.round(s%60)).padStart(2,'0') + '/km';
+}
+function fmtKm(m){ return (m/1000).toLocaleString('pt-BR', {maximumFractionDigits:1}); }
+function actHTML(a, showDay){
+  const d = new Date(a.start_local);
+  const when = (showDay ? WEEKDAY_FULL[(d.getDay()+6)%7].slice(0,3) + ' ' + d.getDate() + '/' + (d.getMonth()+1) + ' · ' : '')
+             + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  const isRun = RUN_TYPES.includes(a.sport_type);
+  const parts = [];
+  parts.push('<span><b>' + fmtDur(a.elapsed_time) + '</b></span>');
+  if(a.distance && (isRun || a.distance > 500)) parts.push('<span><b>' + fmtKm(a.distance) + '</b> km</span>');
+  if(isRun && fmtPace(a)) parts.push('<span><b>' + fmtPace(a) + '</b></span>');
+  parts.push(a.calories != null ? '<span><b>' + Math.round(a.calories) + '</b> kcal</span>'
+                                : '<span>' + (a.detail_done ? 'sem kcal' : 'kcal…') + '</span>');
+  if(a.average_heartrate) parts.push('<span>FC <b>' + Math.round(a.average_heartrate) + '</b>' + (a.max_heartrate ? ' / ' + Math.round(a.max_heartrate) : '') + '</span>');
+  return `<div class="act"><div class="t"><b>${esc(SPORT_PT[a.sport_type] || a.sport_type)}</b><span>${when}</span></div>
+    <div class="nm">${esc(a.name || '')}</div><div class="m">${parts.join('')}</div></div>`;
+}
+
+const Strava = {
+  acts(){ try{ return JSON.parse(LS.get('strava_acts') || '[]'); }catch(e){ return []; } },
+  status(){ try{ return JSON.parse(LS.get('strava_status') || 'null'); }catch(e){ return null; } },
+  msg(t){ const m = document.getElementById('strava-msg'); if(m) m.textContent = t || ''; },
+  busy:false,
+  async call(action, extra){
+    if(!Sync.client || !Sync.user) throw new Error('Entre na sincronização (ícone de nuvem) primeiro.');
+    const { data, error } = await Sync.client.functions.invoke('strava', {body:Object.assign({action}, extra || {})});
+    if(error){
+      let m = error.message;
+      try{ const b = await error.context.json(); if(b && b.error) m = b.error; }catch(e){}
+      if(/Failed to send|404/.test(m)) m = 'A função "strava" não respondeu. Ela foi criada no Supabase?';
+      throw new Error(m);
+    }
+    return data;
+  },
+  async load(){
+    const since = new Date(Date.now() - 120*864e5).toISOString().slice(0,10);
+    const r = await Sync.client.from('strava_activities')
+      .select('id,name,sport_type,start_local,day,elapsed_time,moving_time,distance,calories,average_heartrate,max_heartrate,detail_done')
+      .gte('day', since).order('start_local', {ascending:false}).limit(300);
+    if(r.error) throw r.error;
+    LS.set('strava_acts', JSON.stringify(r.data));
+  },
+  saveStatus(res){
+    LS.set('strava_status', JSON.stringify({connected:!!(res && res.connected), at:new Date().toISOString()}));
+  },
+  afterChange(res){
+    const parts = [];
+    if(res && res.connected){
+      parts.push('Atualizado às ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}) + '.');
+      if(res.pending_detail) parts.push(res.pending_detail + ' atividade(s) ainda sem detalhe; vêm na próxima atualização.');
+      if(res.note) parts.push(res.note);
+    }
+    this.msg(parts.join(' '));
+    renderStravaToday();
+    if(weekOverlay.classList.contains('show')) renderWeek();
+  },
+  async refresh(force){
+    if(!Sync.user || this.busy) return;
+    const st = this.status();
+    if(!force && st && (!st.connected || Date.now() - new Date(st.at) < 10*60e3)) return;
+    this.busy = true; this.msg('Buscando no Strava…');
+    try{
+      const res = await this.call('sync');
+      this.saveStatus(res);
+      if(res.connected) await this.load(); else LS.del('strava_acts');
+      this.afterChange(res);
+    }catch(e){ this.msg('Strava: ' + (e.message || e)); }
+    this.busy = false;
+  },
+  async connect(){
+    try{
+      const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      LS.set('strava_state', state);
+      this.msg('Abrindo o Strava…');
+      const { url } = await this.call('authorize_url', {redirect_uri: location.origin + location.pathname, state});
+      location.href = url;
+    }catch(e){ this.msg('Não conectou: ' + (e.message || e)); }
+  },
+  async disconnect(){
+    this.msg('Desconectando…');
+    try{
+      await this.call('disconnect');
+      this.saveStatus({connected:false}); LS.del('strava_acts');
+      this.afterChange(null); this.msg('Strava desconectado.');
+    }catch(e){ this.msg('Erro: ' + (e.message || e)); }
+  },
+  // volta do Strava: ?code=...&scope=...&state=...  (ou ?error=access_denied)
+  async handleReturn(){
+    const p = new URLSearchParams(location.search);
+    if(!p.has('state') || !(p.has('code') || p.has('error'))) return false;
+    history.replaceState(null, '', location.pathname);
+    openWeek();
+    if(p.get('error')){ this.msg('Você não autorizou o Strava.'); return true; }
+    if(p.get('state') !== LS.get('strava_state')){ this.msg('Retorno do Strava não reconhecido. Toque em Conectar de novo.'); return true; }
+    LS.del('strava_state');
+    if(!Sync.user){ this.msg('Entre na sincronização (ícone de nuvem) e conecte o Strava de novo.'); return true; }
+    this.busy = true; this.msg('Conectando e buscando os últimos 90 dias…');
+    try{
+      const res = await this.call('exchange', {code:p.get('code'), scope:p.get('scope') || ''});
+      this.saveStatus(res); await this.load(); this.afterChange(res);
+    }catch(e){ this.msg('Não conectou: ' + (e.message || e)); }
+    this.busy = false;
+    return true;
+  },
+  async boot(){
+    if(!(await this.handleReturn())) await this.refresh(false);
+    renderStravaToday();
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') this.refresh(false); });
+  }
+};
+
+function renderStravaToday(){
+  const old = document.getElementById('strava-today');
+  if(old) old.remove();
+  if(selectedIndex !== todayScheduleIndex()) return;
+  const today = Strava.acts().filter(a => a.day === todayKey());
+  if(!today.length) return;
+  const box = document.createElement('div');
+  box.id = 'strava-today'; box.className = 'strava-today';
+  box.innerHTML = today.map(a => actHTML(a, false)).join('');
+  const head = content.querySelector('.workout-head');
+  if(head) head.after(box); else content.prepend(box);
+}
+
+// ---------- Resumo semanal ----------
+const weekOverlay = document.getElementById('week-overlay');
+let weekOffset = 0;
+function dayKeyOf(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function weekRange(offset){
+  const start = new Date(); start.setHours(0,0,0,0);
+  start.setDate(start.getDate() - todayScheduleIndex() + offset*7);
+  const end = new Date(start); end.setDate(end.getDate() + 6);
+  return {start, end, from:dayKeyOf(start), to:dayKeyOf(end)};
+}
+function renderWeek(){
+  const {start, end, from, to} = weekRange(weekOffset);
+  document.getElementById('wk-label').textContent = weekOffset === 0 ? 'Esta semana'
+    : start.getDate() + ' ' + MONTHS[start.getMonth()] + ' a ' + end.getDate() + ' ' + MONTHS[end.getMonth()];
+  document.getElementById('wk-next').disabled = weekOffset >= 0;
+
+  // musculação: o que foi marcado como feito
+  const days = new Set(), groups = {};
+  let sets = 0;
+  LS.keys().forEach(k => {
+    const m = k.match(/^done_(\d{4}-\d{2}-\d{2})_([^_]+)_([^_]+)_(\d+)$/);
+    if(!m || m[1] < from || m[1] > to || LS.get(k) !== '1') return;
+    const prog = PROGRAMS[m[2]], w = prog && prog.workouts[m[3]], e = w && w.exercises[+m[4]];
+    if(!e) return;
+    days.add(m[1]);
+    const g = groupOf(e), n = parseInt(e.sets, 10) || 0;
+    if(g){ groups[g] = (groups[g] || 0) + n; sets += n; }
+  });
+  const planned = PROGRAMS[activeProgram].schedule.filter(d => d.workout).length;
+
+  // Strava
+  const acts = Strava.acts().filter(a => a.day >= from && a.day <= to);
+  const runs = acts.filter(a => RUN_TYPES.includes(a.sport_type));
+  const runKm = runs.reduce((s,a) => s + (a.distance || 0), 0);
+  const withKcal = acts.filter(a => a.calories != null);
+  const kcal = withKcal.reduce((s,a) => s + a.calories, 0);
+  const secs = acts.reduce((s,a) => s + (a.elapsed_time || 0), 0);
+  const connected = (Strava.status() || {}).connected;
+
+  const order = Object.keys(groups).sort((a,b) => groups[b] - groups[a]);
+  const max = order.length ? groups[order[0]] : 1;
+  let html = `<div class="stat-grid">
+      <div class="stat"><div class="v">${days.size}<small>de ${planned}</small></div><div class="k">dias de musculação</div></div>
+      <div class="stat"><div class="v">${sets}</div><div class="k">séries feitas</div></div>`;
+  if(connected){
+    html += `<div class="stat"><div class="v">${runs.length ? fmtKm(runKm) : '0'}<small>km</small></div><div class="k">${runs.length} corrida(s)</div></div>
+      <div class="stat"><div class="v">${withKcal.length ? Math.round(kcal).toLocaleString('pt-BR') : '—'}<small>kcal</small></div><div class="k">${acts.length} atividade(s), ${fmtDur(secs)}</div></div>`;
+  }
+  html += '</div>';
+  if(order.length){
+    html += '<div class="field-label" style="margin-top:14px">Séries por grupo muscular</div>'
+      + order.map(g => `<div class="grp-row"><span class="n">${g}</span><span class="bar"><i style="width:${Math.round(groups[g]/max*100)}%"></i></span><span class="c">${groups[g]}</span></div>`).join('');
+  } else {
+    html += '<div class="muted-note">Nenhum exercício marcado como feito nesta semana.</div>';
+  }
+  html += '<div class="muted-note">Séries contam o que foi marcado como feito, pelo número de séries planejado. Com a sincronização ligada, o histórico dos outros aparelhos cobre os últimos 30 dias.</div>';
+  document.getElementById('wk-body').innerHTML = html;
+
+  // Bloco do Strava
+  const sb = document.getElementById('strava-body');
+  if(!Sync.user){
+    sb.innerHTML = '<div class="muted-note" style="margin-top:0">Para ligar o Strava, entre primeiro na sincronização (ícone de nuvem).</div>';
+  } else if(!connected){
+    sb.innerHTML = '<div class="muted-note" style="margin-top:0">Traz calorias, batimento, tempo e corridas que o relógio manda para o Strava.</div>'
+      + '<div class="btn-row"><button class="btn primary" id="st-connect" style="background:#fc5200;border-color:#fc5200;color:#fff">Conectar Strava</button></div>';
+    sb.querySelector('#st-connect').addEventListener('click', () => Strava.connect());
+  } else {
+    sb.innerHTML = (acts.length ? acts.map(a => actHTML(a, true)).join('') : '<div class="muted-note" style="margin-top:0">Nenhuma atividade nesta semana.</div>')
+      + (acts.length && withKcal.length < acts.length ? '<div class="muted-note">Total de kcal soma só as atividades que trouxeram calorias.</div>' : '')
+      + '<div class="muted-note">Calorias do relógio são estimativa pelo batimento. Em musculação costumam errar bastante (em geral para mais): use para comparar semanas, não como número exato.</div>'
+      + '<div class="btn-row"><button class="btn primary" id="st-sync">Atualizar</button><button class="btn" id="st-off">Desconectar</button></div>';
+    sb.querySelector('#st-sync').addEventListener('click', () => Strava.refresh(true));
+    sb.querySelector('#st-off').addEventListener('click', () => Strava.disconnect());
+  }
+}
+function openWeek(){ renderWeek(); weekOverlay.classList.add('show'); }
+document.getElementById('week-btn').addEventListener('click', () => { weekOffset = 0; openWeek(); Strava.refresh(false); });
+document.getElementById('wk-prev').addEventListener('click', () => { weekOffset--; renderWeek(); });
+document.getElementById('wk-next').addEventListener('click', () => { if(weekOffset < 0){ weekOffset++; renderWeek(); } });
+document.getElementById('week-close').addEventListener('click', () => weekOverlay.classList.remove('show'));
+weekOverlay.addEventListener('click', (e) => { if(e.target === weekOverlay) weekOverlay.classList.remove('show'); });
 
 // ---------- Init ----------
 renderProgramRow();
@@ -1421,7 +1697,7 @@ document.getElementById('sb-login').addEventListener('click', async () => {
 });
 document.getElementById('sb-now').addEventListener('click', async () => { Sync.msg('Sincronizando…'); await Sync.pull(); renderSyncSheet(); });
 document.getElementById('sb-logout').addEventListener('click', async () => { await Sync.signOut(); Sync.msg('Desconectado. Os dados continuam salvos neste aparelho.'); renderSyncSheet(); });
-Sync.init();
+Sync.init().then(() => Strava.boot());
 </script>
 </body>
 </html>
