@@ -21,6 +21,7 @@ localStorage de cada aparelho, digitada por você.
 | `exercise_state` | nota/carga e variação escolhida por exercício (última versão) |
 | `done_log` | cada exercício marcado como feito, por dia (histórico de treinos) |
 | `set_log` | séries registradas (kg × reps) por exercício e dia: alimenta o gráfico de evolução (histórico completo) |
+| `checkin` | check-in de jiu-jitsu por dia (`activity = 'bjj'`). Quem já rodou o schema antes roda só `checkin.sql` |
 | `note_history` | toda nota salva, com data (gerado por trigger; consulta pelo painel) |
 
 O app continua salvando primeiro no aparelho; o envio é em segundo plano e fica numa fila se estiver sem rede.
