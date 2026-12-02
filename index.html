@@ -1603,16 +1603,29 @@ function renderWeek(){
     : start.getDate() + ' ' + MONTHS[start.getMonth()] + ' a ' + end.getDate() + ' ' + MONTHS[end.getMonth()];
   document.getElementById('wk-next').disabled = weekOffset >= 0;
 
-  // musculação: o que foi marcado como feito
-  const days = new Set(), groups = {};
-  let sets = 0;
+  // musculação: séries registradas (log_) quando houver; senão, séries planejadas do que foi marcado como feito
+  const days = new Set(), groups = {}, entries = {};
+  let sets = 0, logged = 0, volume = 0;
   LS.keys().forEach(k => {
-    const m = k.match(/^done_(\d{4}-\d{2}-\d{2})_([^_]+)_([^_]+)_(\d+)$/);
-    if(!m || m[1] < from || m[1] > to || LS.get(k) !== '1') return;
-    const prog = PROGRAMS[m[2]], w = prog && prog.workouts[m[3]], e = w && w.exercises[+m[4]];
+    const m = k.match(/^(done|log)_(\d{4}-\d{2}-\d{2})_(([^_]+)_([^_]+)_(\d+))$/);
+    if(!m || m[2] < from || m[2] > to) return;
+    if(m[1] === 'done' && LS.get(k) !== '1') return;
+    const prog = PROGRAMS[m[4]], w = prog && prog.workouts[m[5]], e = w && w.exercises[+m[6]];
     if(!e) return;
-    days.add(m[1]);
-    const g = groupOf(e), n = parseInt(e.sets, 10) || 0;
+    const en = entries[m[2] + '|' + m[3]] || (entries[m[2] + '|' + m[3]] = {day:m[2], e, done:false, log:null});
+    if(m[1] === 'done') en.done = true; else en.log = getLog(m[2], m[3]);
+  });
+  Object.values(entries).forEach(en => {
+    const real = en.log && Array.isArray(en.log.s) ? en.log.s.filter(r => r && (r[0] != null || r[1] != null)) : [];
+    let n;
+    if(real.length){
+      n = real.length; logged += n;
+      real.forEach(([kg, reps]) => { if(kg != null && reps != null) volume += kg * reps; });
+    } else if(en.done){
+      n = parseInt(en.e.sets, 10) || 0;
+    } else return;
+    days.add(en.day);
+    const g = groupOf(en.e);
     if(g){ groups[g] = (groups[g] || 0) + n; sets += n; }
   });
   const planned = PROGRAMS[activeProgram].schedule.filter(d => d.workout).length;
@@ -1630,7 +1643,7 @@ function renderWeek(){
   const max = order.length ? groups[order[0]] : 1;
   let html = `<div class="stat-grid">
       <div class="stat"><div class="v">${days.size}<small>de ${planned}</small></div><div class="k">dias de musculação</div></div>
-      <div class="stat"><div class="v">${sets}</div><div class="k">séries feitas</div></div>`;
+      <div class="stat"><div class="v">${sets}</div><div class="k">séries feitas${volume ? ' · ' + Math.round(volume).toLocaleString('pt-BR') + ' kg' : ''}</div></div>`;
   if(connected){
     html += `<div class="stat"><div class="v">${runs.length ? fmtKm(runKm) : '0'}<small>km</small></div><div class="k">${runs.length} corrida(s)</div></div>
       <div class="stat"><div class="v">${withKcal.length ? Math.round(kcal).toLocaleString('pt-BR') : '—'}<small>kcal</small></div><div class="k">${acts.length} atividade(s), ${fmtDur(secs)}</div></div>`;
@@ -1642,7 +1655,7 @@ function renderWeek(){
   } else {
     html += '<div class="muted-note">Nenhum exercício marcado como feito nesta semana.</div>';
   }
-  html += '<div class="muted-note">Séries contam o que foi marcado como feito, pelo número de séries planejado. Com a sincronização ligada, o histórico dos outros aparelhos cobre os últimos 30 dias.</div>';
+  html += `<div class="muted-note">Séries contam o que você registrou (kg × reps). Exercício só marcado como feito, sem registro, conta as séries planejadas. ${logged && logged < sets ? (sets - logged) + ' de ' + sets + ' séries desta semana são planejadas, não registradas. ' : ''}Volume em kg soma só séries com carga e reps.</div>`;
   document.getElementById('wk-body').innerHTML = html;
 
   // Bloco do Strava
