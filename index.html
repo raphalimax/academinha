@@ -460,6 +460,43 @@
     font-weight:600;
     cursor:pointer;
   }
+  /* registro de séries e evolução */
+  .set-grid{display:flex;flex-direction:column;gap:6px;margin:4px 0 6px;}
+  .set-row{display:flex;align-items:center;gap:8px;}
+  .set-num{width:18px;font-size:12px;color:var(--text-faint);text-align:right;flex-shrink:0;}
+  .set-in{width:76px;padding:9px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-elev);color:var(--text);font:500 15px var(--font-body);text-align:center;-moz-appearance:textfield;}
+  .set-in::-webkit-outer-spin-button,.set-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .set-in:focus{outline:none;border-color:var(--accent);}
+  .set-in::placeholder{color:var(--text-faint);}
+  .set-x{font-size:13px;color:var(--text-faint);}
+  .set-unit{font-size:12px;color:var(--text-faint);}
+  .set-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 4px;}
+  .link-btn{background:none;border:none;padding:6px 0;color:var(--accent);font:500 13px var(--font-body);cursor:pointer;}
+  .link-btn.dim{color:var(--text-dim);}
+  .last-line{font-size:12.5px;color:var(--text-dim);margin:2px 0 10px;line-height:1.4;}
+  .evo-select{width:100%;padding:11px 12px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--card);color:var(--text);font:500 15px var(--font-body);}
+  .evo-stats{display:flex;gap:8px;margin:14px 0 4px;}
+  .evo-stat{flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px;}
+  .evo-stat .k{font-size:11.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.4px;}
+  .evo-stat .v{font:600 22px var(--font-head);color:var(--text);margin-top:2px;}
+  .evo-stat .d{font-size:12px;color:var(--text-dim);margin-top:1px;}
+  .chart-box{position:relative;margin-top:6px;}
+  .chart-box svg{display:block;width:100%;height:auto;touch-action:pan-y;}
+  .chart-box .gl{stroke:var(--border);stroke-width:1;}
+  .chart-box .ax{fill:var(--text-faint);font:11px var(--font-body);}
+  .chart-box .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+  .chart-box .pt{fill:var(--accent);stroke:var(--bg-elev);stroke-width:2;}
+  .chart-box .lbl{fill:var(--text);font:600 11.5px var(--font-body);}
+  .chart-box .cross{stroke:var(--text-faint);stroke-width:1;stroke-dasharray:3 3;}
+  .chart-tip{position:absolute;top:0;pointer-events:none;background:var(--card-hover);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 9px;font-size:12px;color:var(--text);white-space:nowrap;display:none;transform:translateX(-50%);box-shadow:0 4px 14px rgba(0,0,0,.35);}
+  .chart-tip b{font-weight:600;}
+  .chart-tip span{color:var(--text-dim);}
+  .evo-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;}
+  .evo-table th{text-align:left;font-weight:500;color:var(--text-faint);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;padding:6px 4px;border-bottom:1px solid var(--border);}
+  .evo-table td{padding:8px 4px;border-bottom:1px solid var(--border);color:var(--text-dim);vertical-align:top;}
+  .evo-table td:first-child{color:var(--text);white-space:nowrap;}
+  .evo-table td.num{text-align:right;color:var(--text);white-space:nowrap;}
+  .evo-empty{font-size:13.5px;color:var(--text-dim);line-height:1.5;margin-top:14px;}
 
   /* ---------- Resumo semanal + Strava ---------- */
   .wk-nav{display:flex;align-items:center;justify-content:space-between;margin:-4px 0 12px;}
@@ -496,6 +533,8 @@
       <div class="date" id="today-label"></div>
     </div>
     <div class="head-btns">
+    <button class="icon-btn" id="evo-btn" aria-label="Evolução de carga">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>
     <button class="icon-btn" id="week-btn" aria-label="Resumo da semana">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="13"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
     </button>
@@ -539,6 +578,15 @@
   </div>
 </div>
 
+<div class="overlay" id="evo-overlay">
+  <div class="sheet">
+    <h2>Evolução</h2>
+    <select class="evo-select" id="evo-select" aria-label="Exercício"></select>
+    <div id="evo-body"></div>
+    <button class="close-btn" id="evo-close">Fechar</button>
+  </div>
+</div>
+
 <div class="overlay" id="week-overlay">
   <div class="sheet">
     <h2>Resumo da semana</h2>
@@ -554,7 +602,7 @@
 <div class="overlay" id="sync-overlay">
   <div class="sheet">
     <h2>Sincronizar</h2>
-    <div class="sync-msg" style="margin-top:0">Opcional. Sem isso o app funciona igual, salvando só neste aparelho. Com isso, notas, trocas e treinos feitos vão para o seu banco no Supabase e aparecem em qualquer aparelho em que você entrar.</div>
+    <div class="sync-msg" style="margin-top:0">Opcional. Sem isso o app funciona igual, salvando só neste aparelho. Com isso, notas, séries, trocas e treinos feitos vão para o seu banco no Supabase e aparecem em qualquer aparelho em que você entrar.</div>
     <div id="sync-form">
       <div class="field-label">URL do projeto</div>
       <input class="note-field" id="sb-url" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off">
@@ -824,6 +872,48 @@ function setDone(day, id, on){
   Sync.queueDone(day, id, on);
 }
 
+// ---------- Séries registradas (carga × reps), base do gráfico de evolução ----------
+// log_<AAAA-MM-DD>_<id> = {"n": nome do exercício feito (com a troca), "s": [[kg, reps], ...], "t": ISO}
+const LOG_RE = /^log_(\d{4}-\d{2}-\d{2})_(.+)$/;
+function getLog(day, id){ try{ return JSON.parse(LS.get('log_' + day + '_' + id) || 'null'); }catch(e){ return null; } }
+function setLog(day, id, name, sets){
+  const clean = sets.map(r => [r[0] === '' || r[0] == null ? null : Number(r[0]), r[1] === '' || r[1] == null ? null : Number(r[1])]);
+  while(clean.length && clean[clean.length-1][0] == null && clean[clean.length-1][1] == null) clean.pop();
+  if(!clean.length) LS.del('log_' + day + '_' + id);
+  else LS.set('log_' + day + '_' + id, JSON.stringify({n:name, s:clean, t:new Date().toISOString()}));
+  Sync.queueLog(day, id);
+}
+function allLogs(){
+  const out = [];
+  LS.keys().forEach(k => {
+    const m = k.match(LOG_RE); if(!m) return;
+    const l = getLog(m[1], m[2]); if(l && l.n && Array.isArray(l.s)) out.push({day:m[1], id:m[2], name:l.n, sets:l.s});
+  });
+  return out;
+}
+// Uma linha por dia: carga máxima (de séries com reps), volume (Σ kg × reps) e as séries.
+function historyFor(name){
+  const byDay = {};
+  allLogs().filter(l => l.name === name).forEach(l => {
+    const d = byDay[l.day] || (byDay[l.day] = {day:l.day, top:null, vol:0, sets:[]});
+    l.sets.forEach(([kg, reps]) => {
+      if(kg == null && reps == null) return;
+      d.sets.push([kg, reps]);
+      if(kg != null && reps) { d.top = d.top == null ? kg : Math.max(d.top, kg); d.vol += kg * reps; }
+    });
+  });
+  return Object.values(byDay).filter(d => d.sets.length).sort((a,b) => a.day < b.day ? -1 : 1);
+}
+function fmtNum(n){ return n == null ? '–' : String(Math.round(n*10)/10).replace('.', ','); }
+function fmtDay(day){ const [y,m,d] = day.split('-'); return d + '/' + m; }
+function fmtSets(sets){
+  // "22 kg × 8, 8, 7" quando a carga é igual; senão "20×10 · 22×8"
+  const kgs = sets.map(s => s[0]);
+  if(kgs.every(k => k === kgs[0])) return (kgs[0] == null ? '' : fmtNum(kgs[0]) + ' kg × ') + sets.map(s => s[1] == null ? '?' : s[1]).join(', ');
+  return sets.map(s => fmtNum(s[0]) + '×' + (s[1] == null ? '?' : s[1])).join(' · ');
+}
+function setCount(e){ const n = parseInt(e.sets, 10); return n >= 1 && n <= 6 ? n : 3; }
+
 // ---------- Sincronização opcional com Supabase ----------
 // A configuração (URL + chave pública) fica só neste aparelho. A segurança vem do RLS + login, não do segredo da chave.
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
@@ -838,6 +928,7 @@ const Sync = {
   },
   queueState(id){ this.enqueue({k:'s:' + id, t:'state', id}); },
   queueDone(day, id, on){ this.enqueue({k:'d:' + day + ':' + id, t:'done', day, id, on}); },
+  queueLog(day, id){ this.enqueue({k:'l:' + day + ':' + id, t:'log', day, id}); },
   schedule(){ if(!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 1200); },
   setDot(state){ const d = document.getElementById('sync-dot'); if(d) d.className = 'sync-dot' + (state ? ' ' + state : ''); },
   msg(t){ const m = document.getElementById('sync-msg'); if(m) m.textContent = t; },
@@ -896,6 +987,11 @@ const Sync = {
             exercise_id: op.id, note: LS.get('note_' + op.id), variant: isNaN(vi) ? 0 : vi,
             updated_at: LS.get('ts_' + op.id) || new Date().toISOString()
           });
+        } else if(op.t === 'log'){
+          const l = getLog(op.day, op.id);
+          res = l ? await this.client.from('set_log').upsert({day: op.day, exercise_id: op.id, name: l.n, sets: l.s, updated_at: l.t})
+                  : await this.client.from('set_log').delete().eq('day', op.day).eq('exercise_id', op.id);
+          if(res.error && /set_log/.test(res.error.message || '')) res.error.message = 'falta criar a tabela set_log no Supabase (rode o schema.sql novo)';
         } else if(op.on){
           res = await this.client.from('done_log').upsert({day: op.day, exercise_id: op.id}, {ignoreDuplicates:true});
         } else {
@@ -949,8 +1045,28 @@ const Sync = {
       const m = k.match(/^done_(\d{4}-\d{2}-\d{2})_(.+)$/);
       if(m && m[1] >= sinceKey && !remoteDone.has(k) && !this.queue().some(o => o.k === 'd:' + m[1] + ':' + m[2])) this.queueDone(m[1], m[2], true);
     });
+
+    // séries registradas: histórico completo (o gráfico precisa dele)
+    const lg = await this.client.from('set_log').select('day,exercise_id,name,sets,updated_at');
+    if(lg.error){
+      this.msg('Séries não sincronizadas: rode o schema.sql novo no Supabase (tabela set_log).');
+    } else {
+      const remoteLogs = new Set();
+      for(const r of lg.data){
+        const k = 'log_' + r.day + '_' + r.exercise_id;
+        remoteLogs.add(k);
+        const local = getLog(r.day, r.exercise_id);
+        if(!local || new Date(r.updated_at) > new Date(local.t || 0)){
+          LS.set(k, JSON.stringify({n:r.name, s:r.sets, t:r.updated_at})); changed = true;
+        }
+      }
+      LS.keys().forEach(k => {
+        const m = k.match(LOG_RE);
+        if(m && !remoteLogs.has(k) && !this.queue().some(o => o.k === 'l:' + m[1] + ':' + m[2])) this.queueLog(m[1], m[2]);
+      });
+    }
     await this.flush();
-    if(changed && !(document.activeElement && document.activeElement.classList.contains('note-field'))) renderContent();
+    if(changed && !(document.activeElement && (document.activeElement.classList.contains('note-field') || document.activeElement.classList.contains('set-in')))) renderContent();
   }
 };
 function atobSafe(s){ try{ return atob(s.replace(/-/g,'+').replace(/_/g,'/')); }catch(e){ return ''; } }
@@ -1093,8 +1209,15 @@ function renderContent(){
       <div class="ex-detail">
         ${detailRows}
         <div class="demo" data-role="demo">${demoHTML(mediaFor(e.name, currentName))}</div>
-        <div class="note-label">Carga / nota</div>
-        <input class="note-field" type="text" placeholder="Ex: 18/09 – 22kg × 8" value="${savedNote.replace(/"/g,'&quot;')}" data-role="note">
+        <div class="note-label">Séries de hoje</div>
+        <div class="set-grid" data-role="sets"></div>
+        <div class="set-actions">
+          <button type="button" class="link-btn dim" data-role="add-set">+ série</button>
+          <button type="button" class="link-btn" data-role="evo">Ver evolução →</button>
+        </div>
+        <div class="last-line" data-role="last"></div>
+        <div class="note-label">Nota</div>
+        <input class="note-field" type="text" placeholder="Ex: banco no 3, pegada neutra" value="${savedNote.replace(/"/g,'&quot;')}" data-role="note">
       </div>`;
 
     card.querySelector('[data-role="check"]').addEventListener('click', (ev) => {
@@ -1121,9 +1244,39 @@ function renderContent(){
         card.querySelector('[data-role="name"]').textContent = newName;
         variantRow.querySelectorAll('.variant-chip').forEach(c => c.classList.toggle('active', c === chip));
         card.querySelector('[data-role="demo"]').innerHTML = demoHTML(mediaFor(e.name, newName));
+        extraRows = 0; drawSets();
         if(card.classList.contains('open')) loadDemoImg(card);
       });
     });
+
+    // séries de hoje: kg × reps; placeholders vêm da última sessão do mesmo exercício
+    const setsBox = card.querySelector('[data-role="sets"]');
+    const lastLine = card.querySelector('[data-role="last"]');
+    let extraRows = 0;
+    const drawSets = () => {
+      const name = card.querySelector('[data-role="name"]').textContent;
+      const today = todayKey();
+      const log = getLog(today, id);
+      const mine = log && log.n === name ? log.s : [];
+      const prev = historyFor(name).filter(h => h.day < today).pop();
+      const n = Math.max(setCount(e), mine.length, prev ? prev.sets.length : 0) + extraRows;
+      setsBox.innerHTML = Array.from({length:n}, (_, si) => {
+        const v = mine[si] || [], ph = prev && prev.sets[si] ? prev.sets[si] : [];
+        return `<div class="set-row"><span class="set-num">${si+1}</span>
+          <input class="set-in" type="number" inputmode="decimal" step="0.5" min="0" data-c="0" value="${v[0] ?? ''}" placeholder="${ph[0] ?? 'kg'}" aria-label="Série ${si+1}, carga em kg"><span class="set-unit">kg</span>
+          <span class="set-x">×</span>
+          <input class="set-in" type="number" inputmode="numeric" step="1" min="0" data-c="1" value="${v[1] ?? ''}" placeholder="${ph[1] ?? 'reps'}" aria-label="Série ${si+1}, repetições"><span class="set-unit">reps</span></div>`;
+      }).join('');
+      lastLine.textContent = prev ? 'Última vez (' + fmtDay(prev.day) + '): ' + fmtSets(prev.sets) : 'Sem registro anterior deste exercício.';
+    };
+    drawSets();
+    setsBox.addEventListener('click', (ev) => ev.stopPropagation());
+    setsBox.addEventListener('input', () => {
+      const rows = [...setsBox.querySelectorAll('.set-row')].map(r => [...r.querySelectorAll('.set-in')].map(i => i.value));
+      setLog(todayKey(), id, card.querySelector('[data-role="name"]').textContent, rows);
+    });
+    card.querySelector('[data-role="add-set"]').addEventListener('click', (ev) => { ev.stopPropagation(); extraRows++; drawSets(); });
+    card.querySelector('[data-role="evo"]').addEventListener('click', (ev) => { ev.stopPropagation(); openEvolution(card.querySelector('[data-role="name"]').textContent); });
 
     const noteInput = card.querySelector('[data-role="note"]');
     noteInput.addEventListener('click', (ev) => ev.stopPropagation());
@@ -1185,6 +1338,102 @@ function renderInfoModal(){
   } else { refsSection.style.display = 'none'; }
 }
 
+// ---------- Evolução (gráfico de carga e volume por exercício) ----------
+const evoOverlay = document.getElementById('evo-overlay');
+const evoSelect = document.getElementById('evo-select');
+const evoBody = document.getElementById('evo-body');
+function openEvolution(name){
+  const last = {};
+  allLogs().forEach(l => { if(!last[l.name] || l.day > last[l.name]) last[l.name] = l.day; });
+  const names = Object.keys(last).sort((a,b) => last[a] < last[b] ? 1 : last[a] > last[b] ? -1 : a.localeCompare(b));
+  if(name && !names.includes(name)) names.unshift(name);
+  evoSelect.innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('');
+  evoSelect.style.display = names.length ? '' : 'none';
+  if(name) evoSelect.value = name;
+  evoOverlay.classList.add('show');
+  renderEvolution();
+}
+function renderEvolution(){
+  const name = evoSelect.value;
+  if(!name){ evoBody.innerHTML = '<div class="evo-empty">Ainda não há séries registradas. Abra um exercício no treino do dia e preencha kg × reps em “Séries de hoje”; o gráfico aparece aqui a partir do segundo treino.</div>'; return; }
+  const h = historyFor(name);
+  const withTop = h.filter(d => d.top != null);
+  const first = withTop[0], lastD = withTop[withTop.length-1];
+  const best = withTop.reduce((m, d) => d.top > m ? d.top : m, -Infinity);
+  let html = '';
+  if(lastD){
+    html += `<div class="evo-stats">
+      <div class="evo-stat"><div class="k">Carga máx.</div><div class="v">${fmtNum(lastD.top)} kg</div><div class="d">${withTop.length > 1 ? (lastD.top - first.top >= 0 ? '+' : '−') + fmtNum(Math.abs(lastD.top - first.top)) + ' kg desde ' + fmtDay(first.day) : 'em ' + fmtDay(lastD.day)}</div></div>
+      <div class="evo-stat"><div class="k">Recorde</div><div class="v">${fmtNum(best)} kg</div><div class="d">${withTop.length} treino${withTop.length > 1 ? 's' : ''}</div></div>
+    </div>`;
+  }
+  if(withTop.length >= 2){
+    html += '<h3>Carga máxima (kg)</h3><div class="chart-box" id="chart-top"></div>';
+    html += '<h3>Volume (séries × reps × kg)</h3><div class="chart-box" id="chart-vol"></div>';
+  } else {
+    html += '<div class="evo-empty">' + (h.length ? 'Registre mais um treino deste exercício para ver o gráfico.' : 'Nenhuma série registrada para este exercício ainda.') + '</div>';
+  }
+  if(h.length){
+    html += '<h3>Treinos</h3><table class="evo-table"><thead><tr><th>Data</th><th>Séries</th><th style="text-align:right">Volume</th></tr></thead><tbody>' +
+      h.slice().reverse().map(d => `<tr><td>${fmtDay(d.day)}/${d.day.slice(2,4)}</td><td>${esc(fmtSets(d.sets))}</td><td class="num">${d.vol ? fmtNum(d.vol) + ' kg' : '–'}</td></tr>`).join('') +
+      '</tbody></table>';
+  }
+  evoBody.innerHTML = html;
+  if(withTop.length >= 2){
+    lineChart(document.getElementById('chart-top'), withTop.map(d => ({day:d.day, v:d.top, sub:fmtSets(d.sets)})), ' kg');
+    lineChart(document.getElementById('chart-vol'), withTop.map(d => ({day:d.day, v:d.vol, sub:d.sets.length + ' séries'})), ' kg');
+  }
+}
+// Gráfico de linha de uma série: eixo x por data real, toque/hover mostra o valor.
+function niceStep(range, n){ const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function lineChart(box, pts, unit){
+  const W = Math.max(280, box.clientWidth || 320), H = 170, L = 40, R = 14, T = 16, B = 24;
+  const t = pts.map(p => new Date(p.day + 'T12:00:00').getTime());
+  let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  if(lo === hi){ lo -= Math.max(1, lo*0.1); hi += Math.max(1, hi*0.1); }
+  const step = niceStep(hi - lo, 3);
+  lo = Math.max(0, Math.floor(lo / step) * step); hi = Math.ceil(hi / step) * step;
+  const t0 = t[0], t1 = t[t.length-1];
+  const x = v => L + (t1 === t0 ? (W-L-R)/2 : (v - t0) / (t1 - t0) * (W-L-R));
+  const y = v => T + (1 - (v - lo) / (hi - lo)) * (H-T-B);
+  let g = '';
+  for(let v = lo; v <= hi + step/2; v += step){
+    g += `<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmtNum(v)}</text>`;
+  }
+  // rótulos de data: primeira, última e (se couber) a do meio
+  const idx = pts.length > 2 && W > 300 ? [0, Math.floor((pts.length-1)/2), pts.length-1] : [0, pts.length-1];
+  [...new Set(idx)].forEach((i, k, arr) => {
+    const anchor = k === 0 ? 'start' : k === arr.length-1 ? 'end' : 'middle';
+    g += `<text class="ax" x="${x(t[i])}" y="${H-6}" text-anchor="${anchor}">${fmtDay(pts[i].day)}</text>`;
+  });
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + x(t[i]).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+  const dots = pts.length <= 40 ? pts.map((p, i) => `<circle class="pt" cx="${x(t[i])}" cy="${y(p.v)}" r="4"/>`).join('') : '';
+  const li = pts.length - 1;
+  const lastLbl = `<text class="lbl" x="${x(t[li])}" y="${y(pts[li].v) - 9}" text-anchor="end">${fmtNum(pts[li].v)}</text>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de ${pts.length} treinos">${g}<path class="ln" d="${path}"/>${dots}${lastLbl}
+    <line class="cross" data-role="cross" y1="${T}" y2="${H-B}" style="display:none"/><circle class="pt" data-role="hl" r="6" style="display:none"/>
+    <rect x="0" y="0" width="${W}" height="${H}" fill="transparent" data-role="hit"/></svg><div class="chart-tip"></div>`;
+  const svg = box.querySelector('svg'), tip = box.querySelector('.chart-tip');
+  const cross = svg.querySelector('[data-role="cross"]'), hl = svg.querySelector('[data-role="hl"]');
+  const show = (ev) => {
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width;
+    let best = 0; t.forEach((tv, i) => { if(Math.abs(x(tv) - sx) < Math.abs(x(t[best]) - sx)) best = i; });
+    const cx = x(t[best]), cy = y(pts[best].v);
+    cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
+    hl.setAttribute('cx', cx); hl.setAttribute('cy', cy); hl.style.display = '';
+    tip.innerHTML = `<b>${fmtNum(pts[best].v)}${unit}</b> <span>· ${fmtDay(pts[best].day)}</span><br><span>${esc(pts[best].sub)}</span>`;
+    tip.style.display = 'block';
+    const px = cx * r.width / W, half = tip.offsetWidth / 2;
+    tip.style.left = Math.min(Math.max(px, half), r.width - half) + 'px';
+    tip.style.top = (cy * r.height / H > 60 ? 0 : (H - B) * r.height / H - tip.offsetHeight) + 'px';
+  };
+  const hide = () => { cross.style.display = 'none'; hl.style.display = 'none'; tip.style.display = 'none'; };
+  svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
+}
+document.getElementById('evo-btn').addEventListener('click', () => openEvolution(null));
+evoSelect.addEventListener('change', renderEvolution);
+document.getElementById('evo-close').addEventListener('click', () => evoOverlay.classList.remove('show'));
+evoOverlay.addEventListener('click', (e) => { if(e.target === evoOverlay) evoOverlay.classList.remove('show'); });
 // ---------- Grupo muscular (para o resumo semanal) ----------
 // O programa 4x já traz o grupo; o 3x não, então o grupo sai do nome do exercício principal.
 const GROUP_RULES = [
