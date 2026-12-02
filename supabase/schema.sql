@@ -21,6 +21,19 @@ create table if not exists public.done_log (
   primary key (user_id, day, exercise_id)
 );
 
+-- 2b) Séries registradas por dia (espelha log_<AAAA-MM-DD>_<id>): base do gráfico de evolução de carga/volume.
+--     sets = [[kg, reps], ...]; name = exercício efetivamente feito (com a troca escolhida).
+--     Já rodou o schema antes? Rode este arquivo inteiro de novo: tudo aqui é idempotente.
+create table if not exists public.set_log (
+  user_id     uuid        not null default auth.uid() references auth.users(id) on delete cascade,
+  day         date        not null,
+  exercise_id text        not null,
+  name        text        not null,
+  sets        jsonb       not null,
+  updated_at  timestamptz not null default now(),
+  primary key (user_id, day, exercise_id)
+);
+
 -- 3) Histórico de notas/cargas: preenchido sozinho por trigger quando a nota muda.
 --    O app não mostra isso (para continuar simples); fica para consulta no painel do Supabase.
 create table if not exists public.note_history (
@@ -48,6 +61,7 @@ for each row execute function public.log_note_change();
 alter table public.exercise_state enable row level security;
 alter table public.done_log       enable row level security;
 alter table public.note_history   enable row level security;
+alter table public.set_log        enable row level security;
 
 drop policy if exists "dono" on public.exercise_state;
 create policy "dono" on public.exercise_state for all to authenticated
@@ -55,6 +69,10 @@ create policy "dono" on public.exercise_state for all to authenticated
 
 drop policy if exists "dono" on public.done_log;
 create policy "dono" on public.done_log for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+drop policy if exists "dono" on public.set_log;
+create policy "dono" on public.set_log for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 drop policy if exists "dono le" on public.note_history;
