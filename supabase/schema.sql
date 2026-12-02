@@ -34,6 +34,15 @@ create table if not exists public.set_log (
   primary key (user_id, day, exercise_id)
 );
 
+-- 2c) Check-in de jiu-jitsu por dia (espelha chk_<AAAA-MM-DD>_<atividade>). Também em checkin.sql.
+create table if not exists public.checkin (
+  user_id     uuid        not null default auth.uid() references auth.users(id) on delete cascade,
+  day         date        not null,
+  activity    text        not null default 'bjj',
+  created_at  timestamptz not null default now(),
+  primary key (user_id, day, activity)
+);
+
 -- 3) Histórico de notas/cargas: preenchido sozinho por trigger quando a nota muda.
 --    O app não mostra isso (para continuar simples); fica para consulta no painel do Supabase.
 create table if not exists public.note_history (
@@ -62,6 +71,7 @@ alter table public.exercise_state enable row level security;
 alter table public.done_log       enable row level security;
 alter table public.note_history   enable row level security;
 alter table public.set_log        enable row level security;
+alter table public.checkin        enable row level security;
 
 drop policy if exists "dono" on public.exercise_state;
 create policy "dono" on public.exercise_state for all to authenticated
@@ -73,6 +83,10 @@ create policy "dono" on public.done_log for all to authenticated
 
 drop policy if exists "dono" on public.set_log;
 create policy "dono" on public.set_log for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+drop policy if exists "dono" on public.checkin;
+create policy "dono" on public.checkin for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 drop policy if exists "dono le" on public.note_history;
