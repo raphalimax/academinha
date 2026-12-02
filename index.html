@@ -543,6 +543,12 @@
   .bjj-btn.on{background:var(--accent);color:#15171b;}
   .plan-note{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--text-dim);background:var(--bg-elev);border:1px dashed var(--border);border-radius:var(--radius-md);padding:10px 12px;margin:0 0 14px;line-height:1.4;}
   .plan-note button{flex-shrink:0;}
+  .finish-wrap{margin:16px 0 4px;}
+  .finish-btn{display:block;width:100%;padding:14px;border-radius:var(--radius-md);border:1px solid var(--accent);background:var(--accent);color:#15171b;font:600 16px var(--font-body);cursor:pointer;}
+  .finish-btn:disabled{background:var(--card);border-color:var(--border);color:var(--text-faint);cursor:default;}
+  .finish-msg{font-size:12.5px;color:var(--text-dim);margin-top:8px;line-height:1.45;text-align:center;}
+  .draft-tag{font-size:11px;color:var(--accent);margin-left:6px;font-weight:500;text-transform:none;letter-spacing:0;}
+  .pending-row{display:flex;gap:8px;margin-top:8px;}
   .stat-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));}
   .stat-grid + .stat-grid{margin-top:8px;}
   .wk-days{display:flex;flex-direction:column;gap:6px;}
@@ -923,6 +929,38 @@ function setLog(day, id, name, sets){
   else LS.set('log_' + day + '_' + id, JSON.stringify({n:name, s:clean, t:new Date().toISOString()}));
   Sync.queueLog(day, id);
 }
+// Rascunho do treino em andamento: draft_<AAAA-MM-DD>_<id>, mesmo formato do log_.
+// Fica só no aparelho (sobrevive se o iPhone fechar o app) e não entra em histórico, gráfico, resumo nem sincronização.
+// "Finalizar treino" passa os rascunhos do dia para log_ (setLog), que é o registro de verdade.
+const DRAFT_RE = /^draft_(\d{4}-\d{2}-\d{2})_(.+)$/;
+function getDraft(day, id){ try{ return JSON.parse(LS.get('draft_' + day + '_' + id) || 'null'); }catch(e){ return null; } }
+function setDraft(day, id, name, sets){
+  const clean = sets.map(r => [r[0] === '' || r[0] == null ? null : Number(r[0]), r[1] === '' || r[1] == null ? null : Number(r[1])]);
+  while(clean.length && clean[clean.length-1][0] == null && clean[clean.length-1][1] == null) clean.pop();
+  const log = getLog(day, id);
+  const same = log && log.n === name && JSON.stringify(log.s) === JSON.stringify(clean);
+  // voltou a ficar igual ao que já está salvo (ou vazio sem nada salvo): não há rascunho
+  if(same || (!clean.length && !log)) LS.del('draft_' + day + '_' + id);
+  else LS.set('draft_' + day + '_' + id, JSON.stringify({n:name, s:clean, t:new Date().toISOString()}));
+}
+function draftsOf(day){
+  const out = [];
+  LS.keys().forEach(k => { const m = k.match(DRAFT_RE); if(m && (!day || m[1] === day)) out.push({day:m[1], id:m[2]}); });
+  return out;
+}
+function finishDay(day){
+  const list = draftsOf(day);
+  list.forEach(({id}) => {
+    const d = getDraft(day, id);
+    if(d) setLog(day, id, d.n, d.s);
+    if(d && logHasData(d) && LS.get('done_' + day + '_' + id) !== '1') setDone(day, id, true);
+    LS.del('draft_' + day + '_' + id);
+  });
+  if(list.length) LS.set('fin_' + day, new Date().toISOString());
+  return list.length;
+}
+function discardDrafts(day){ draftsOf(day).forEach(({id}) => LS.del('draft_' + day + '_' + id)); }
+
 function allLogs(){
   const out = [];
   LS.keys().forEach(k => {
@@ -1302,6 +1340,7 @@ function renderContent(){
   const isToday = !!workDay || selectedIndex === todayScheduleIndex();
   let day = PROGRAMS[activeProgram].schedule[selectedIndex];
   content.innerHTML = '';
+  renderPendingDrafts();
 
   if(isToday){
     renderTodayPanel();
@@ -1399,7 +1438,7 @@ function renderContent(){
         </div>
         <div class="last-line" data-role="last"></div>
         <div class="note-label">Nota</div>
-        <input class="note-field" type="text" placeholder="Ex: banco no 3, pegada neutra" value="${savedNote.replace(/"/g,'&quot;')}" data-role="note">
+        <input class="note-field" type="text" autocomplete="off" placeholder="Ex: banco no 3, pegada neutra" value="${savedNote.replace(/"/g,'&quot;')}" data-role="note">
       </div>`;
 
     card.querySelector('[data-role="check"]').addEventListener('click', (ev) => {
@@ -1439,16 +1478,16 @@ function renderContent(){
     const drawSets = () => {
       const name = card.querySelector('[data-role="name"]').textContent;
       const today = curDay();
-      const log = getLog(today, id);
+      const log = getDraft(today, id) || getLog(today, id);
       const mine = log && log.n === name ? log.s : [];
       const prev = historyFor(name).filter(h => h.day < today).pop();
       const n = Math.max(setCount(e), mine.length, prev ? prev.sets.length : 0) + extraRows;
       setsBox.innerHTML = Array.from({length:n}, (_, si) => {
         const v = mine[si] || [], ph = prev && prev.sets[si] ? prev.sets[si] : [];
         return `<div class="set-row"><span class="set-num">${si+1}</span>
-          <input class="set-in" type="number" inputmode="decimal" step="0.5" min="0" data-c="0" value="${v[0] ?? ''}" placeholder="${ph[0] ?? 'kg'}" aria-label="Série ${si+1}, carga em kg"><span class="set-unit">kg</span>
+          <input class="set-in" type="number" inputmode="decimal" step="0.5" min="0" autocomplete="off" data-c="0" value="${v[0] ?? ''}" placeholder="${ph[0] ?? 'kg'}" aria-label="Série ${si+1}, carga em kg"><span class="set-unit">kg</span>
           <span class="set-x">×</span>
-          <input class="set-in" type="number" inputmode="numeric" step="1" min="0" data-c="1" value="${v[1] ?? ''}" placeholder="${ph[1] ?? 'reps'}" aria-label="Série ${si+1}, repetições"><span class="set-unit">reps</span></div>`;
+          <input class="set-in" type="number" inputmode="numeric" step="1" min="0" autocomplete="off" data-c="1" value="${v[1] ?? ''}" placeholder="${ph[1] ?? 'reps'}" aria-label="Série ${si+1}, repetições"><span class="set-unit">reps</span></div>`;
       }).join('');
       lastLine.textContent = prev ? 'Última vez (' + fmtDay(prev.day) + '): ' + fmtSets(prev.sets) : 'Sem registro anterior deste exercício.';
     };
@@ -1456,7 +1495,8 @@ function renderContent(){
     setsBox.addEventListener('click', (ev) => ev.stopPropagation());
     setsBox.addEventListener('input', () => {
       const rows = [...setsBox.querySelectorAll('.set-row')].map(r => [...r.querySelectorAll('.set-in')].map(i => i.value));
-      setLog(curDay(), id, card.querySelector('[data-role="name"]').textContent, rows);
+      setDraft(curDay(), id, card.querySelector('[data-role="name"]').textContent, rows);
+      renderFinish();
     });
     card.querySelector('[data-role="add-set"]').addEventListener('click', (ev) => { ev.stopPropagation(); extraRows++; drawSets(); });
     card.querySelector('[data-role="evo"]').addEventListener('click', (ev) => { ev.stopPropagation(); openEvolution(card.querySelector('[data-role="name"]').textContent); });
@@ -1471,8 +1511,47 @@ function renderContent(){
   });
 
   content.appendChild(list);
+  const fin = document.createElement('div');
+  fin.className = 'finish-wrap'; fin.id = 'finish-wrap';
+  content.appendChild(fin);
+  renderFinish();
   updateProgress(w, day.workout);
   renderStravaToday();
+}
+
+// Botão "Finalizar treino" + aviso de rascunho esquecido de outro dia
+function renderFinish(){
+  const box = document.getElementById('finish-wrap');
+  if(!box) return;
+  const day = curDay(), n = draftsOf(day).length, fin = LS.get('fin_' + day);
+  const hm = iso => new Date(iso).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  box.innerHTML = `<button type="button" class="finish-btn" ${n ? '' : 'disabled'}>${n ? 'Finalizar treino' : fin ? 'Treino finalizado' : 'Finalizar treino'}</button>
+    <div class="finish-msg">${n ? n + ' exercício' + (n > 1 ? 's' : '') + ' com séries ainda não salvas no histórico. Ficam guardadas neste aparelho até você finalizar.'
+      : fin ? 'Salvo às ' + hm(fin) + '. Se mudar alguma série, finalize de novo.'
+      : 'Preencha as séries; elas só entram no histórico e no gráfico quando você finalizar.'}</div>`;
+  box.querySelector('button').addEventListener('click', () => {
+    finishDay(day);
+    renderContent();
+    const b = document.getElementById('finish-wrap'); if(b) b.scrollIntoView({block:'center'});
+  });
+}
+function renderPendingDrafts(){
+  const days = [...new Set(draftsOf(null).map(d => d.day))].filter(d => d !== curDay()).sort();
+  days.forEach(d => {
+    const n = draftsOf(d).length;
+    const note = document.createElement('div');
+    note.className = 'plan-note';
+    note.style.display = 'block';
+    note.innerHTML = `<span>O treino de ${fmtDay(d)} não foi finalizado (${n} exercício${n > 1 ? 's' : ''} com séries).</span>
+      <div class="pending-row"><button type="button" class="link-btn" data-a="fin">Finalizar ${fmtDay(d)}</button><button type="button" class="link-btn dim" data-a="del">Descartar</button></div>`;
+    note.querySelector('[data-a="fin"]').addEventListener('click', () => { finishDay(d); renderContent(); });
+    const del = note.querySelector('[data-a="del"]');
+    del.addEventListener('click', () => {
+      if(del.dataset.sure){ discardDrafts(d); renderContent(); }
+      else { del.dataset.sure = '1'; del.textContent = 'Toque de novo para descartar'; }
+    });
+    content.appendChild(note);
+  });
 }
 
 function updateProgress(w, workoutKey){
@@ -1538,7 +1617,7 @@ function openEvolution(name){
 }
 function renderEvolution(){
   const name = evoSelect.value;
-  if(!name){ evoBody.innerHTML = '<div class="evo-empty">Ainda não há séries registradas. Abra um exercício no treino do dia e preencha kg × reps em “Séries de hoje”; o gráfico aparece aqui a partir do segundo treino.</div>'; return; }
+  if(!name){ evoBody.innerHTML = '<div class="evo-empty">Ainda não há séries registradas. Abra um exercício no treino do dia e preencha kg × reps em “Séries de hoje” e toque em “Finalizar treino”. O gráfico aparece aqui a partir do segundo treino.</div>'; return; }
   const h = historyFor(name);
   const withTop = h.filter(d => d.top != null);
   const first = withTop[0], lastD = withTop[withTop.length-1];
