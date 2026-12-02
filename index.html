@@ -521,6 +521,39 @@
   .act .m span b{color:var(--text);font-weight:600;}
   .muted-note{font-size:12px;color:var(--text-faint);line-height:1.45;margin-top:8px;}
   .strava-today{margin:0 0 14px;}
+  /* ---------- Treino de hoje + check-in ---------- */
+  .day-chip.today .lbl{color:var(--text);}
+  .day-chip.today .lbl::after{content:'hoje';display:block;font-size:9px;font-weight:500;letter-spacing:.3px;color:var(--text-dim);margin-top:1px;}
+  .day-chip.active.today .lbl::after{color:var(--accent);}
+  .day-chip .dot.on{background:var(--accent);}
+  .day-chip.active .dot:not(.on){background:var(--text-faint);}
+  .today-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;margin:0 0 16px;}
+  .today-panel .lbl{font-size:12px;color:var(--text-dim);margin-bottom:8px;}
+  .pick-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .pick-chip{font:500 13px var(--font-body);padding:6px 11px;border-radius:999px;background:var(--bg-elev);border:1px solid var(--border);color:var(--text-dim);cursor:pointer;}
+  .pick-chip small{font-size:10.5px;color:var(--text-faint);margin-left:4px;}
+  .pick-chip.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);}
+  .pick-chip.active small{color:var(--accent);}
+  .bjj-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+  .bjj-row .t{font-size:14px;font-weight:600;color:var(--text);}
+  .bjj-row .s{font-size:12px;color:var(--text-dim);margin-top:2px;line-height:1.4;}
+  .bjj-btn{flex-shrink:0;font:600 13px var(--font-body);padding:8px 12px;border-radius:999px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer;}
+  .bjj-btn.on{background:var(--accent);color:#15171b;}
+  .plan-note{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--text-dim);background:var(--bg-elev);border:1px dashed var(--border);border-radius:var(--radius-md);padding:10px 12px;margin:0 0 14px;line-height:1.4;}
+  .plan-note button{flex-shrink:0;}
+  .stat-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .stat-grid + .stat-grid{margin-top:8px;}
+  .wk-days{display:flex;flex-direction:column;gap:6px;}
+  .wk-day{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px 10px;}
+  .wk-day.today{border-color:var(--accent);}
+  .wk-day .d{width:58px;flex-shrink:0;font-size:12px;color:var(--text-dim);line-height:1.25;}
+  .wk-day .d b{display:block;color:var(--text);font-weight:600;font-size:12.5px;}
+  .wk-day .w{flex:1;min-width:0;font-size:13px;color:var(--text);line-height:1.35;}
+  .wk-day .w .off{font-size:11px;color:var(--rest);margin-left:4px;white-space:nowrap;}
+  .wk-day .w.plan{color:var(--text-faint);}
+  .wk-day .bjj-btn{padding:5px 9px;font-size:12px;}
+  .wk-day .bjj-btn:not(.on):not(.hint){border-color:var(--border);color:var(--text-faint);}
+  .wk-day .bjj-btn.hint{border-style:dashed;}
   .strava-today .act{border-color:rgba(252,82,0,.45);}
   .strava-today .act .t b{color:#fc5200;}
 </style>
@@ -677,6 +710,7 @@ const REFS_4X = [
 const RULES_3X = [
   'Esse programa foi adaptado para conviver com o Jiu-Jitsu: sexta vem logo após a sessão de quinta, então o item de pernas de sexta pede esforço moderado.',
   'Terça e quinta são dias de Jiu-Jitsu — sem musculação.',
+  'Treinou em outro dia? No dia de hoje, escolha qual treino vai fazer (o planejado vem marcado). Jiu-jitsu conta pelo check-in, em qualquer dia.',
   'Qualquer desconforto articular: pare e troque pela alternativa, não force amplitude.'
 ];
 
@@ -757,9 +791,9 @@ const PROGRAMS = {
     rules: RULES_3X, swaps: [], refs: [],
     schedule: [
       {short:'SEG', label:'Segunda', workout:'upperA'},
-      {short:'TER', label:'Terça',   simple:true, title:'Jiu-Jitsu', note:'Dia de Jiu-Jitsu — sem musculação.'},
+      {short:'TER', label:'Terça',   simple:true, bjj:true, title:'Jiu-Jitsu', note:'Dia de Jiu-Jitsu — sem musculação.'},
       {short:'QUA', label:'Quarta',  workout:'lowerA'},
-      {short:'QUI', label:'Quinta',  simple:true, title:'Jiu-Jitsu', note:'Dia de Jiu-Jitsu — sem musculação.'},
+      {short:'QUI', label:'Quinta',  simple:true, bjj:true, title:'Jiu-Jitsu', note:'Dia de Jiu-Jitsu — sem musculação.'},
       {short:'SEX', label:'Sexta',   workout:'fullBodyB'},
       {short:'SÁB', label:'Sábado',  workout:'cardioLeve'},
       {short:'DOM', label:'Domingo', simple:true, title:'Descanso', note:'Recuperação.'}
@@ -914,6 +948,63 @@ function fmtSets(sets){
 }
 function setCount(e){ const n = parseInt(e.sets, 10); return n >= 1 && n <= 6 ? n : 3; }
 
+// ---------- Check-in (jiu-jitsu) ----------
+// chk_<AAAA-MM-DD>_<atividade> = '1'. Hoje só existe 'bjj', mas a tabela aceita outras.
+function hasCheckin(day, act){ return LS.get('chk_' + day + '_' + act) === '1'; }
+function setCheckin(day, act, on){
+  if(on) LS.set('chk_' + day + '_' + act, '1'); else LS.del('chk_' + day + '_' + act);
+  Sync.queueCheckin(day, act, on);
+}
+
+// ---------- O que foi treinado em cada dia (independe do dia da semana) ----------
+// Lê done_/log_ (ids "<programa>_<treino>_<n>") e devolve {dia: {"programa:treino": nº de exercícios}}.
+const ENTRY_RE = /^(done|log)_(\d{4}-\d{2}-\d{2})_(([^_]+)_([^_]+)_(\d+))$/;
+function logHasData(l){ return !!(l && Array.isArray(l.s) && l.s.some(r => r && (r[0] != null || r[1] != null))); }
+function workoutsByDay(from, to){
+  const out = {};
+  LS.keys().forEach(k => {
+    const m = k.match(ENTRY_RE);
+    if(!m || m[2] < from || m[2] > to) return;
+    if(m[1] === 'done' ? LS.get(k) !== '1' : !logHasData(getLog(m[2], m[3]))) return;
+    const prog = PROGRAMS[m[4]];
+    if(!prog || !prog.workouts[m[5]]) return;
+    const d = out[m[2]] || (out[m[2]] = {});
+    const key = m[4] + ':' + m[5];
+    d[key] = (d[key] || 0) + 1;
+  });
+  return out;
+}
+function weekdayIndexOf(dayKey){ const [y,m,d] = dayKey.split('-').map(Number); return (new Date(y, m-1, d).getDay() + 6) % 7; }
+// Treino escolhido para hoje: escolha explícita > o que já foi registrado hoje > o planejado.
+// pick_<dia> = chave do treino ou 'plan'. Fica só no aparelho: depois do primeiro registro, os próprios dados dizem o treino.
+function todayChoice(){
+  const today = todayKey(), prog = PROGRAMS[activeProgram];
+  const pick = LS.get('pick_' + today);
+  if(pick === 'plan') return null;
+  if(pick && prog.workouts[pick]) return pick;
+  const done = workoutsByDay(today, today)[today] || {};
+  let best = null, n = 0;
+  Object.keys(done).forEach(k => { const [p, w] = k.split(':'); if(p === activeProgram && done[k] > n){ best = w; n = done[k]; } });
+  return best;  // null = segue o plano
+}
+function todayWorkoutKey(){
+  const c = todayChoice();
+  return c || plannedFor(todayScheduleIndex()).workout || null;
+}
+function plannedFor(idx){ return PROGRAMS[activeProgram].schedule[idx]; }
+// Sugestão de check-in pelo Strava: atividade com nome de luta, ou (num dia planejado de jiu-jitsu, sem musculação registrada)
+// uma atividade que não seja corrida/caminhada/pedal/natação. Nunca marca sozinho.
+const BJJ_RE = /jiu|jitsu|bjj|luta|grappl|martial|tatame|jud[oô]|no-?gi|kimono/i;
+const NOT_BJJ = ['Run','TrailRun','VirtualRun','Walk','Hike','Ride','VirtualRide','Swim','EBikeRide'];
+function stravaBjjHint(day){
+  const acts = Strava.acts().filter(a => a.day === day);
+  const byName = acts.find(a => BJJ_RE.test(a.name || ''));
+  if(byName) return byName;
+  if(!plannedFor(weekdayIndexOf(day)).bjj) return null;
+  if(Object.keys(workoutsByDay(day, day)[day] || {}).length) return null;
+  return acts.find(a => !NOT_BJJ.includes(a.sport_type)) || null;
+}
+
 // ---------- Sincronização opcional com Supabase ----------
 // A configuração (URL + chave pública) fica só neste aparelho. A segurança vem do RLS + login, não do segredo da chave.
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
@@ -929,6 +1020,7 @@ const Sync = {
   queueState(id){ this.enqueue({k:'s:' + id, t:'state', id}); },
   queueDone(day, id, on){ this.enqueue({k:'d:' + day + ':' + id, t:'done', day, id, on}); },
   queueLog(day, id){ this.enqueue({k:'l:' + day + ':' + id, t:'log', day, id}); },
+  queueCheckin(day, act, on){ this.enqueue({k:'c:' + day + ':' + act, t:'checkin', day, act, on}); },
   schedule(){ if(!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 1200); },
   setDot(state){ const d = document.getElementById('sync-dot'); if(d) d.className = 'sync-dot' + (state ? ' ' + state : ''); },
   msg(t){ const m = document.getElementById('sync-msg'); if(m) m.textContent = t; },
@@ -992,6 +1084,10 @@ const Sync = {
           res = l ? await this.client.from('set_log').upsert({day: op.day, exercise_id: op.id, name: l.n, sets: l.s, updated_at: l.t})
                   : await this.client.from('set_log').delete().eq('day', op.day).eq('exercise_id', op.id);
           if(res.error && /set_log/.test(res.error.message || '')) res.error.message = 'falta criar a tabela set_log no Supabase (rode o schema.sql novo)';
+        } else if(op.t === 'checkin'){
+          res = op.on ? await this.client.from('checkin').upsert({day: op.day, activity: op.act}, {ignoreDuplicates:true})
+                      : await this.client.from('checkin').delete().eq('day', op.day).eq('activity', op.act);
+          if(res.error && /checkin/.test(res.error.message || '')) res.error.message = 'falta criar a tabela checkin no Supabase (rode o checkin.sql)';
         } else if(op.on){
           res = await this.client.from('done_log').upsert({day: op.day, exercise_id: op.id}, {ignoreDuplicates:true});
         } else {
@@ -1065,6 +1161,24 @@ const Sync = {
         if(m && !remoteLogs.has(k) && !this.queue().some(o => o.k === 'l:' + m[1] + ':' + m[2])) this.queueLog(m[1], m[2]);
       });
     }
+
+    // check-ins (jiu-jitsu): últimos 120 dias
+    const ckSince = new Date(Date.now() - 120*864e5).toISOString().slice(0,10);
+    const ck = await this.client.from('checkin').select('day,activity').gte('day', ckSince);
+    if(ck.error){
+      this.msg('Check-ins não sincronizados: rode o checkin.sql no Supabase.');
+    } else {
+      const remoteCk = new Set();
+      for(const r of ck.data){
+        const k = 'chk_' + r.day + '_' + r.activity;
+        remoteCk.add(k);
+        if(LS.get(k) !== '1'){ LS.set(k, '1'); changed = true; }
+      }
+      LS.keys().forEach(k => {
+        const m = k.match(/^chk_(\d{4}-\d{2}-\d{2})_(.+)$/);
+        if(m && m[1] >= ckSince && !remoteCk.has(k) && !this.queue().some(o => o.k === 'c:' + m[1] + ':' + m[2])) this.queueCheckin(m[1], m[2], true);
+      });
+    }
     await this.flush();
     if(changed && !(document.activeElement && (document.activeElement.classList.contains('note-field') || document.activeElement.classList.contains('set-in')))) renderContent();
   }
@@ -1119,10 +1233,15 @@ function renderProgramRow(){
 
 function renderDayRow(){
   dayRow.innerHTML = '';
+  const {start, from, to} = weekRange(0);
+  const trained = workoutsByDay(from, to);
   PROGRAMS[activeProgram].schedule.forEach((d, i) => {
+    const dk = dayKeyOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+    const on = !!trained[dk] || hasCheckin(dk, 'bjj');
     const chip = document.createElement('div');
-    chip.className = 'day-chip' + (i === selectedIndex ? ' active' : '');
-    chip.innerHTML = '<div class="lbl">'+d.short+'</div><div class="dot"></div>';
+    chip.className = 'day-chip' + (i === selectedIndex ? ' active' : '') + (i === todayScheduleIndex() ? ' today' : '');
+    chip.title = on ? 'Treinou neste dia' : '';
+    chip.innerHTML = '<div class="lbl">'+d.short+'</div><div class="dot' + (on ? ' on' : '') + '"></div>';
     chip.addEventListener('click', () => { selectedIndex = i; renderDayRow(); renderContent(); });
     dayRow.appendChild(chip);
   });
@@ -1134,9 +1253,55 @@ function truncateLabel(str, n){
   return str.length > n ? str.slice(0, n - 1).trim() + '…' : str;
 }
 
+function renderTodayPanel(){
+  const prog = PROGRAMS[activeProgram], planned = plannedFor(todayScheduleIndex());
+  const choice = todayChoice();
+  const panel = document.createElement('div');
+  panel.className = 'today-panel';
+  const chips = [];
+  if(planned.simple) chips.push(`<button type="button" class="pick-chip ${!choice ? 'active' : ''}" data-pick="plan">${esc(planned.title)}<small>plano</small></button>`);
+  Object.keys(prog.workouts).forEach(k => {
+    const active = choice ? choice === k : planned.workout === k;
+    chips.push(`<button type="button" class="pick-chip ${active ? 'active' : ''}" data-pick="${k}">${esc(prog.workouts[k].name)}${planned.workout === k ? '<small>plano</small>' : ''}</button>`);
+  });
+  const today = todayKey(), on = hasCheckin(today, 'bjj');
+  const hint = on ? null : stravaBjjHint(today);
+  let sub = on ? 'Check-in feito. Conta no resumo da semana.' : planned.bjj ? 'Dia de jiu-jitsu no plano.' : 'Foi ao jiu-jitsu hoje? Também conta, mesmo fora de terça e quinta.';
+  if(hint){ const d = new Date(hint.start_local); sub = 'O Strava tem "' + esc(hint.name || SPORT_PT[hint.sport_type] || 'atividade') + '" às ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + '. Foi jiu-jitsu?'; }
+  panel.innerHTML = `<div class="lbl">Treino de hoje</div><div class="pick-row">${chips.join('')}</div>
+    <div class="bjj-row"><div><div class="t">Jiu-Jitsu</div><div class="s">${sub}</div></div>
+    <button type="button" class="bjj-btn ${on ? 'on' : ''}" data-role="bjj">${on ? '✓ Fui' : 'Check-in'}</button></div>`;
+  panel.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+    LS.set('pick_' + today, b.dataset.pick);
+    renderContent();
+  }));
+  panel.querySelector('[data-role="bjj"]').addEventListener('click', () => {
+    setCheckin(today, 'bjj', !hasCheckin(today, 'bjj'));
+    renderDayRow(); renderContent();
+  });
+  content.appendChild(panel);
+}
+
 function renderContent(){
-  const day = PROGRAMS[activeProgram].schedule[selectedIndex];
+  const isToday = selectedIndex === todayScheduleIndex();
+  let day = PROGRAMS[activeProgram].schedule[selectedIndex];
   content.innerHTML = '';
+
+  if(isToday){
+    renderTodayPanel();
+    const wk = todayWorkoutKey();
+    if(wk && wk !== day.workout) day = {workout: wk};
+  } else if(day.workout && day.workout !== todayWorkoutKey()){
+    const note = document.createElement('div');
+    note.className = 'plan-note';
+    note.innerHTML = `<span>Plano de ${esc(day.label.toLowerCase())}. Vai fazer este treino hoje?</span><button type="button" class="link-btn">Fazer hoje →</button>`;
+    note.querySelector('button').addEventListener('click', () => {
+      LS.set('pick_' + todayKey(), day.workout);
+      selectedIndex = todayScheduleIndex();
+      renderDayRow(); renderContent(); window.scrollTo(0, 0);
+    });
+    content.appendChild(note);
+  }
 
   if(day.simple){
     const card = document.createElement('div');
@@ -1224,6 +1389,7 @@ function renderContent(){
       ev.stopPropagation();
       const nowDone = LS.get(doneKey) === '1';
       setDone(todayKey(), id, !nowDone);
+      renderDayRow();
       card.classList.toggle('done', !nowDone);
       card.querySelector('[data-role="check"]').classList.toggle('checked', !nowDone);
       updateProgress(w, day.workout);
@@ -1628,7 +1794,31 @@ function renderWeek(){
     const g = groupOf(en.e);
     if(g){ groups[g] = (groups[g] || 0) + n; sets += n; }
   });
-  const planned = PROGRAMS[activeProgram].schedule.filter(d => d.workout).length;
+  const sched = PROGRAMS[activeProgram].schedule;
+  const planned = sched.filter(d => d.workout).length;
+  const bjjPlanned = sched.filter(d => d.bjj).length;
+  const byDay = workoutsByDay(from, to);
+  const today = todayKey();
+  let bjj = 0;
+  const dayRows = sched.map((sd, i) => {
+    const dk = dayKeyOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+    const did = byDay[dk] || {};
+    const ck = hasCheckin(dk, 'bjj');
+    if(ck) bjj++;
+    const parts = Object.keys(did).map(k => {
+      const [p, w] = k.split(':');
+      const off = p === activeProgram && sd.workout !== w;
+      return esc(PROGRAMS[p].workouts[w].name) + (off ? '<span class="off">fora do plano</span>' : '');
+    });
+    if(ck) parts.push('Jiu-Jitsu' + (sd.bjj ? '' : '<span class="off">extra</span>'));
+    const future = dk > today;
+    const planTxt = sd.workout ? PROGRAMS[activeProgram].workouts[sd.workout].name : sd.title;
+    const what = parts.length ? `<div class="w">${parts.join(' · ')}</div>`
+      : `<div class="w plan">${future ? 'Plano: ' + esc(planTxt) : (sd.workout || sd.bjj) ? 'Não registrado (plano: ' + esc(planTxt) + ')' : esc(planTxt)}</div>`;
+    const hint = !ck && !future && stravaBjjHint(dk);
+    const btn = future ? '' : `<button type="button" class="bjj-btn ${ck ? 'on' : ''} ${hint ? 'hint' : ''}" data-ck="${dk}" title="${hint ? 'O Strava registrou uma atividade neste dia' : 'Check-in de jiu-jitsu'}">${ck ? '✓ BJJ' : hint ? 'BJJ?' : '+ BJJ'}</button>`;
+    return `<div class="wk-day ${dk === today ? 'today' : ''}"><div class="d"><b>${sd.short}</b>${fmtDay(dk)}</div>${what}${btn}</div>`;
+  });
 
   // Strava
   const acts = Strava.acts().filter(a => a.day >= from && a.day <= to);
@@ -1641,14 +1831,16 @@ function renderWeek(){
 
   const order = Object.keys(groups).sort((a,b) => groups[b] - groups[a]);
   const max = order.length ? groups[order[0]] : 1;
-  let html = `<div class="stat-grid">
+  let html = `<div class="stat-grid three">
       <div class="stat"><div class="v">${days.size}<small>de ${planned}</small></div><div class="k">dias de musculação</div></div>
-      <div class="stat"><div class="v">${sets}</div><div class="k">séries feitas${volume ? ' · ' + Math.round(volume).toLocaleString('pt-BR') + ' kg' : ''}</div></div>`;
+      <div class="stat"><div class="v">${bjj}${bjjPlanned ? '<small>de ' + bjjPlanned + '</small>' : ''}</div><div class="k">jiu-jitsu</div></div>
+      <div class="stat"><div class="v">${sets}</div><div class="k">séries${volume ? ' · ' + Math.round(volume).toLocaleString('pt-BR') + ' kg' : ''}</div></div></div>`;
   if(connected){
-    html += `<div class="stat"><div class="v">${runs.length ? fmtKm(runKm) : '0'}<small>km</small></div><div class="k">${runs.length} corrida(s)</div></div>
-      <div class="stat"><div class="v">${withKcal.length ? Math.round(kcal).toLocaleString('pt-BR') : '—'}<small>kcal</small></div><div class="k">${acts.length} atividade(s), ${fmtDur(secs)}</div></div>`;
+    html += `<div class="stat-grid"><div class="stat"><div class="v">${runs.length ? fmtKm(runKm) : '0'}<small>km</small></div><div class="k">${runs.length} corrida(s)</div></div>
+      <div class="stat"><div class="v">${withKcal.length ? Math.round(kcal).toLocaleString('pt-BR') : '—'}<small>kcal</small></div><div class="k">${acts.length} atividade(s), ${fmtDur(secs)}</div></div></div>`;
   }
-  html += '</div>';
+  html += '<div class="field-label" style="margin-top:14px">Dia a dia</div><div class="wk-days">' + dayRows.join('') + '</div>'
+    + '<div class="muted-note">Conta o treino que você fez em cada dia, não o do calendário. Toque em BJJ para marcar ou desmarcar o check-in de um dia que passou.</div>';
   if(order.length){
     html += '<div class="field-label" style="margin-top:14px">Séries por grupo muscular</div>'
       + order.map(g => `<div class="grp-row"><span class="n">${g}</span><span class="bar"><i style="width:${Math.round(groups[g]/max*100)}%"></i></span><span class="c">${groups[g]}</span></div>`).join('');
@@ -1656,7 +1848,12 @@ function renderWeek(){
     html += '<div class="muted-note">Nenhum exercício marcado como feito nesta semana.</div>';
   }
   html += `<div class="muted-note">Séries contam o que você registrou (kg × reps). Exercício só marcado como feito, sem registro, conta as séries planejadas. ${logged && logged < sets ? (sets - logged) + ' de ' + sets + ' séries desta semana são planejadas, não registradas. ' : ''}Volume em kg soma só séries com carga e reps.</div>`;
-  document.getElementById('wk-body').innerHTML = html;
+  const body = document.getElementById('wk-body');
+  body.innerHTML = html;
+  body.querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', () => {
+    setCheckin(b.dataset.ck, 'bjj', !hasCheckin(b.dataset.ck, 'bjj'));
+    renderWeek(); renderDayRow(); if(b.dataset.ck === todayKey()) renderContent();
+  }));
 
   // Bloco do Strava
   const sb = document.getElementById('strava-body');
