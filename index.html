@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Meu Treino</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#15171b">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACrUlEQVR4nO3cUU7bQBRAUai6BcQHrKR7YLXdAyvpQvphCUWolwYy8gz2OV8RkcL46cqxJ1HuHx6f7uBffsxeAOsSB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB+nn2Jf7/edXPfXy/Dr2f53ZPnMeeeb4YMX/fZbr7TbnYXFcsyZ93G7POY+J4/rV6OMWO895QByfXYc+vmb/ObtbIYmDJA6SOEjiIA3eIf2Ct4vql+fXy8fzVjTHgnOYfOao262z3e6uOYeZcdhu3yw7h2lx2G7frDyHOXHYbt8sPgd3KyRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHKT7h8enG1/i2B+cfms3fpHMmYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDtL8H295c/mjJe/+vv9i9lHHu8i3IJw5SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SHPiuP6D1gN/JHu3/BymnTmuOdpjl7FZeQ4z31Y+PuYzlLFZdg6TrznqyM9TxmbNOcz/Jtjl8Z+tiUsLzsHdCkkcJHGQxEESB2lAHJ+9tF7kUvzb2X/OY84ci28DH8bOcx72trLyNvCR7Dnnkdccy24DH8xucx7w89YclbsVkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQO0l9H34T/QXotVwAAAABJRU5ErkJggg==">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#15171b;
+    --bg-elev:#1b1e23;
+    --card:#1e2127;
+    --card-hover:#242832;
+    --border:#2b2f37;
+    --text:#f1efe9;
+    --text-dim:#9aa0a8;
+    --text-faint:#666c76;
+    --accent:#c8fb55;
+    --accent-dim:rgba(200,251,85,0.14);
+    --rest:#7a95b8;
+    --radius-lg:18px;
+    --radius-md:12px;
+    --radius-sm:8px;
+    --font-head:'Oswald',sans-serif;
+    --font-body:'Inter',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  #app{
+    max-width:560px;
+    margin:0 auto;
+    padding:0 16px;
+  }
+  header.top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 0 14px;
+    position:sticky;
+    top:0;
+    background:var(--bg);
+    z-index:10;
+  }
+  header.top .brand{
+    font-family:var(--font-head);
+    font-weight:600;
+    font-size:20px;
+    letter-spacing:0.3px;
+  }
+  header.top .brand span{color:var(--accent);}
+  header.top .date{
+    font-size:12.5px;
+    color:var(--text-faint);
+    margin-top:2px;
+  }
+  button.icon-btn{
+    background:var(--card);
+    border:1px solid var(--border);
+    color:var(--text);
+    width:40px;height:40px;
+    border-radius:999px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  button.icon-btn:active{background:var(--card-hover);}
+
+  .program-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .program-tab{
+    flex:1;
+    text-align:center;
+    padding:11px 8px;
+    border-radius:var(--radius-md);
+    background:var(--card);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    user-select:none;
+  }
+  .program-tab.active{
+    background:var(--accent-dim);
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+
+  .day-row{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:4px 0 18px;
+    scrollbar-width:none;
+  }
+  .day-row::-webkit-scrollbar{display:none;}
+  .day-chip{
+    flex:1 0 auto;
+    min-width:52px;
+    text-align:center;
+    padding:10px 4px 9px;
+    border-radius:var(--radius-md);
+    background:var(--card);
+    border:1px solid var(--border);
+    cursor:pointer;
+    user-select:none;
+  }
+  .day-chip .lbl{
+    font-size:11.5px;
+    color:var(--text-dim);
+    font-weight:600;
+    letter-spacing:0.5px;
+  }
+  .day-chip .dot{
+    width:5px;height:5px;border-radius:50%;
+    background:var(--text-faint);
+    margin:6px auto 0;
+  }
+  .day-chip.active{
+    background:var(--accent-dim);
+    border-color:var(--accent);
+  }
+  .day-chip.active .lbl{color:var(--accent);}
+  .day-chip.active .dot{background:var(--accent);}
+  .day-chip.today .lbl::after{
+    content:'';
+  }
+
+  .workout-head{
+    padding:6px 0 18px;
+  }
+  .workout-head h1{
+    font-family:var(--font-head);
+    font-weight:700;
+    font-size:34px;
+    text-transform:uppercase;
+    margin:0 0 10px;
+    line-height:1;
+  }
+  .tag-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:16px;
+  }
+  .tag{
+    font-size:12px;
+    padding:4px 10px;
+    border-radius:999px;
+    background:var(--bg-elev);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+  }
+  .progress-wrap{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .progress-track{
+    flex:1;
+    height:6px;
+    background:var(--bg-elev);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--accent);
+    border-radius:999px;
+    width:0%;
+    transition:width .25s ease;
+  }
+  .progress-label{
+    font-size:12.5px;
+    color:var(--text-dim);
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .rest-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:24px 20px;
+    text-align:left;
+  }
+  .rest-card .rk{
+    display:inline-block;
+    font-size:12px;
+    color:var(--rest);
+    background:rgba(122,149,184,0.14);
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:12px;
+  }
+  .rest-card p{
+    margin:0;
+    color:var(--text-dim);
+    line-height:1.5;
+    font-size:14.5px;
+  }
+
+  .ex-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .ex-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+  }
+  .ex-card.done{
+    border-color:rgba(200,251,85,0.35);
+  }
+  .ex-main{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 14px;
+    cursor:pointer;
+  }
+  .ex-check{
+    flex-shrink:0;
+    width:26px;height:26px;
+    border-radius:8px;
+    border:1.5px solid var(--border);
+    background:var(--bg-elev);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .ex-check.checked{
+    background:var(--accent);
+    border-color:var(--accent);
+  }
+  .ex-check svg{display:none;width:15px;height:15px;stroke:#15171b;}
+  .ex-check.checked svg{display:block;}
+  .ex-info{flex:1;min-width:0;}
+  .ex-top{display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+  .ex-badge{
+    font-family:var(--font-head);
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:0.4px;
+    color:var(--accent);
+    background:var(--accent-dim);
+    padding:2px 6px;
+    border-radius:5px;
+    flex-shrink:0;
+  }
+  .ex-name{
+    font-size:15.5px;
+    font-weight:600;
+    line-height:1.25;
+  }
+  .ex-card.done .ex-name{color:var(--text-dim);text-decoration:line-through;text-decoration-color:var(--text-faint);}
+  .ex-sub{
+    font-size:13px;
+    color:var(--text-dim);
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .variant-row{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:9px;
+  }
+  .variant-label{
+    font-size:11px;
+    color:var(--text-faint);
+    margin-right:2px;
+  }
+  .variant-chip{
+    font-family:var(--font-body);
+    font-size:11.5px;
+    font-weight:500;
+    color:var(--text-dim);
+    background:var(--bg-elev);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:5px 10px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .variant-chip.active{
+    color:var(--bg);
+    background:var(--accent);
+    border-color:var(--accent);
+    font-weight:600;
+  }
+  .chevron{
+    flex-shrink:0;
+    width:18px;height:18px;
+    stroke:var(--text-faint);
+    transition:transform .18s ease;
+  }
+  .ex-card.open .chevron{transform:rotate(180deg);}
+
+  .ex-detail{
+    display:none;
+    padding:0 14px 16px 52px;
+    border-top:1px solid var(--border);
+    margin-top:0;
+  }
+  .ex-card.open .ex-detail{display:block;padding-top:14px;}
+  .detail-row{
+    font-size:13.5px;
+    color:var(--text-dim);
+    margin-bottom:8px;
+    line-height:1.45;
+  }
+  .detail-row b{color:var(--text);font-weight:600;}
+  .demo{margin:2px 0 12px;}
+  .demo-img{
+    display:block;width:180px;height:180px;max-width:100%;
+    border-radius:var(--radius-md);background:#fff;object-fit:contain;
+  }
+  .demo-cap{font-size:11px;color:var(--text-faint);margin-top:6px;line-height:1.4;}
+  .demo-cap a{color:var(--text-faint);}
+  .demo-approx{font-size:12px;color:var(--text-dim);margin-top:4px;}
+  .demo-none{font-size:12.5px;color:var(--text-faint);margin:2px 0 12px;}
+  .demo details{margin-top:8px;font-size:13px;color:var(--text-dim);}
+  .demo summary{color:var(--accent);cursor:pointer;font-weight:500;}
+  .demo ol{margin:8px 0 0;padding-left:20px;line-height:1.45;}
+  .head-btns{display:flex;gap:8px;}
+  .sync-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--text-faint);}
+  .sync-dot.ok{background:var(--accent);}
+  .sync-dot.err{background:#ff6b6b;}
+  .sync-dot.busy{background:var(--rest);}
+  button.icon-btn{position:relative;}
+  .field-label{font-size:12.5px;color:var(--text-dim);margin:12px 0 4px;}
+  .sheet .note-field{margin:0;}
+  .btn-row{display:flex;gap:8px;margin-top:16px;}
+  .btn{flex:1;padding:12px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--card);color:var(--text);font:600 15px var(--font-body);cursor:pointer;}
+  .btn.primary{background:var(--accent);color:#15171b;border-color:var(--accent);}
+  .sync-msg{font-size:13px;color:var(--text-dim);margin-top:12px;line-height:1.45;}
+  .video-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    color:var(--accent);
+    text-decoration:none;
+    margin:2px 0 12px;
+    font-weight:500;
+  }
+  .video-link svg{width:14px;height:14px;fill:var(--accent);}
+  .note-field{
+    width:100%;
+    background:var(--bg-elev);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    color:var(--text);
+    padding:10px 12px;
+    font-size:16px;
+    font-family:var(--font-body);
+    margin-top:2px;
+  }
+  .note-field::placeholder{color:var(--text-faint);}
+  .note-label{
+    font-size:11.5px;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+    margin:12px 0 5px;
+  }
+
+  /* Modal */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,0.55);
+    display:none;
+    align-items:flex-end;
+    z-index:50;
+  }
+  .overlay.show{display:flex;}
+  .sheet{
+    background:var(--bg-elev);
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    border-radius:20px 20px 0 0;
+    max-height:82vh;
+    overflow-y:auto;
+    padding:20px 20px 30px;
+  }
+  .sheet h2{
+    font-family:var(--font-head);
+    text-transform:uppercase;
+    font-size:20px;
+    margin:0 0 14px;
+  }
+  .sheet h3{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+    color:var(--text-faint);
+    margin:22px 0 10px;
+  }
+  .rule-item{
+    font-size:14px;
+    color:var(--text-dim);
+    line-height:1.5;
+    margin-bottom:10px;
+    padding-left:14px;
+    position:relative;
+  }
+  .rule-item::before{
+    content:'';
+    position:absolute;left:0;top:8px;
+    width:4px;height:4px;border-radius:50%;
+    background:var(--accent);
+  }
+  .swap-item{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:12px 14px;
+    margin-bottom:8px;
+  }
+  .swap-item .from{font-size:13.5px;color:var(--text-faint);text-decoration:line-through;}
+  .swap-item .to{font-size:14.5px;font-weight:600;color:var(--text);margin:2px 0 4px;}
+  .swap-item .why{font-size:12.5px;color:var(--text-dim);line-height:1.4;}
+  .ref-item{font-size:13px;color:var(--text-dim);margin-bottom:10px;line-height:1.5;}
+  .ref-item a{color:var(--accent);}
+  .close-btn{
+    display:block;
+    width:100%;
+    padding:13px;
+    margin-top:20px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    color:var(--text);
+    font-size:15px;
+    font-family:var(--font-body);
+    font-weight:600;
+    cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div>
+      <div class="brand">MEU <span>TREINO</span></div>
+      <div class="date" id="today-label"></div>
+    </div>
+    <div class="head-btns">
+    <button class="icon-btn" id="sync-btn" aria-label="Sincronização">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9h-1.3A7 7 0 1 0 4 14.9"/><path d="M8 17h8"/></svg>
+      <span class="sync-dot" id="sync-dot"></span>
+    </button>
+    <button class="icon-btn" id="info-btn" aria-label="Regras e trocas">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="17"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/></svg>
+    </button>
+    </div>
+  </header>
+
+  <div class="program-row" id="program-row"></div>
+
+  <div class="day-row" id="day-row"></div>
+
+  <div id="content"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <h2>Regras &amp; trocas</h2>
+
+    <div id="rules-section">
+      <h3>Regras gerais</h3>
+      <div id="rules-list"></div>
+    </div>
+
+    <div id="swaps-section">
+      <h3>Trocas rápidas</h3>
+      <div id="swaps-list"></div>
+    </div>
+
+    <div id="refs-section">
+      <h3>Base científica</h3>
+      <div id="refs-list"></div>
+    </div>
+
+    <button class="close-btn" id="close-btn">Fechar</button>
+  </div>
+</div>
+
+<div class="overlay" id="sync-overlay">
+  <div class="sheet">
+    <h2>Sincronizar</h2>
+    <div class="sync-msg" style="margin-top:0">Opcional. Sem isso o app funciona igual, salvando só neste aparelho. Com isso, notas, trocas e treinos feitos vão para o seu banco no Supabase e aparecem em qualquer aparelho em que você entrar.</div>
+    <div id="sync-form">
+      <div class="field-label">URL do projeto</div>
+      <input class="note-field" id="sb-url" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off">
+      <div class="field-label">Chave pública (anon / publishable)</div>
+      <input class="note-field" id="sb-key" type="text" placeholder="eyJ... ou sb_publishable_..." autocomplete="off" autocapitalize="off">
+      <div class="field-label">E-mail</div>
+      <input class="note-field" id="sb-email" type="email" autocomplete="username" autocapitalize="off">
+      <div class="field-label">Senha</div>
+      <input class="note-field" id="sb-pass" type="password" autocomplete="current-password">
+      <div class="btn-row"><button class="btn primary" id="sb-login">Entrar</button></div>
+    </div>
+    <div id="sync-logged" style="display:none">
+      <div class="btn-row">
+        <button class="btn primary" id="sb-now">Sincronizar agora</button>
+        <button class="btn" id="sb-logout">Sair</button>
+      </div>
+    </div>
+    <div class="sync-msg" id="sync-msg"></div>
+    <button class="close-btn" id="sync-close">Fechar</button>
+  </div>
+</div>
+
+<script>
+// ---------- Dados ----------
+const GROUP_CODE = {
+  'Peito':'PT','Costas':'CS','Ombros':'OM','Bíceps':'BI','Tríceps':'TR',
+  'Quadríceps':'QD','Posterior':'PS','Posterior/glúteos':'PS','Glúteos':'GL',
+  'Panturrilhas':'PP','Core':'CR','Unilateral':'UN'
+};
+
+// exercício do programa 4x (com grupo muscular e descanso definidos)
+function ex(group, name, sets, reps, rir, rest, sub1, sub2, obs){
+  return {group, name, sets, reps, rir, rest, subs:[sub1, sub2].filter(Boolean), obs};
+}
+// exercício do programa 3x (planilha sem grupo muscular nem descanso; substituições em lista livre)
+function exj(name, sets, reps, rir, subs, obs, effortLabel){
+  return {name, sets, reps, rir, subs, obs, effortLabel};
+}
+
+const RULES_4X = [
+  'Compostos: terminar normalmente com ~2 RIR.',
+  'Máquinas/cabos: ~1–2 RIR.',
+  'Isoladores: última série pode chegar a 0–1 RIR ocasionalmente.',
+  'Descanso: 2–3 min em compostos; 1,5–2 min em isoladores.',
+  'Progressão: ao atingir o topo da faixa de repetições em todas as séries com o RIR-alvo, aumente a carga na próxima sessão.',
+  'Dor no ombro: não force a amplitude nem "treine através da dor". Troque para a variação confortável; se a dor persistir, procure avaliação profissional.'
+];
+
+const SWAPS_4X = [
+  {from:'Supino reto com barra', to:'Supino com halteres pegada neutra', why:'Mantém padrão de empurrar horizontal e permite ajustar trajetória/pegada.'},
+  {from:'Supino reto com barra', to:'Chest press convergente', why:'Estável e fácil de controlar; boa alternativa para progressão.'},
+  {from:'Supino declinado', to:'Chest press com banco/assento levemente para baixo', why:'Não precisa reproduzir o ângulo exato; o objetivo é treinar o peitoral em outro vetor.'},
+  {from:'Supino declinado', to:'Crossover/peck deck', why:'Alternativa quando não há banco declinado; use amplitude confortável.'},
+  {from:'Supino inclinado', to:'Chest press convergente', why:'Boa alternativa quando halteres ou banco incomodam.'},
+  {from:'Remada curvada', to:'Remada apoiada no peito', why:'Reduz exigência isométrica da lombar.'},
+  {from:'Barra fixa', to:'Puxada alta ou barra fixa assistida', why:'Mesmo padrão geral de puxada vertical.'},
+  {from:'RDL/stiff', to:'RDL com halteres', why:'Mesma função principal com outra ferramenta.'},
+  {from:'Hack squat', to:'Leg press ou Smith', why:'Permite manter trabalho dominante de joelho.'},
+  {from:'Mesa flexora', to:'Cadeira flexora', why:'Mesmo grupo muscular/padrão de flexão do joelho.'},
+  {from:'Rosca com barra reta', to:'Barra W ou cabo', why:'Permite ajustar pegada conforme conforto do punho/cotovelo.'},
+  {from:'Tríceps testa', to:'Tríceps na polia', why:'Menor dependência de estabilização e fácil ajuste de carga.'}
+];
+
+const REFS_4X = [
+  {tema:'Proximidade da falha', aplicacao:'Maioria das séries em ~1–3 RIR; falha usada pontualmente, sobretudo em isoladores.', url:'https://pubmed.ncbi.nlm.nih.gov/36334240/'},
+  {tema:'Falha e fadiga', aplicacao:'Evitar falha sistemática em compostos para controlar fadiga aguda.', url:'https://pubmed.ncbi.nlm.nih.gov/36752989/'},
+  {tema:'Volume', aplicacao:'Volume moderado inicialmente; aumentar apenas se houver recuperação e progresso.', url:'https://pubmed.ncbi.nlm.nih.gov/27433992/'},
+  {tema:'Frequência', aplicacao:'2 exposições semanais por grupo como forma prática de distribuir o volume.', url:'https://pubmed.ncbi.nlm.nih.gov/30558493/'},
+  {tema:'Faixa de repetições', aplicacao:'Compostos 6–12; isoladores frequentemente 10–20; cargas variadas podem hipertrofiar.', url:'https://pubmed.ncbi.nlm.nih.gov/33874848/'}
+];
+
+const RULES_3X = [
+  'Esse programa foi adaptado para conviver com o Jiu-Jitsu: sexta vem logo após a sessão de quinta, então o item de pernas de sexta pede esforço moderado.',
+  'Terça e quinta são dias de Jiu-Jitsu — sem musculação.',
+  'Qualquer desconforto articular: pare e troque pela alternativa, não force amplitude.'
+];
+
+const PROGRAMS = {
+  full4x: {
+    label: 'Upper/Lower 4x',
+    rules: RULES_4X, swaps: SWAPS_4X, refs: REFS_4X,
+    schedule: [
+      {short:'SEG', label:'Segunda', workout:'upperA'},
+      {short:'TER', label:'Terça',   workout:'lowerA'},
+      {short:'QUA', label:'Quarta',  simple:true, title:'Descanso', note:'Recuperação. Cardio opcional: 20–30 min caminhada/bike.'},
+      {short:'QUI', label:'Quinta',  workout:'upperB'},
+      {short:'SEX', label:'Sexta',   workout:'lowerB'},
+      {short:'SÁB', label:'Sábado',  simple:true, title:'Cardio', note:'Condicionamento / corrida — 20–40 min conforme recuperação.'},
+      {short:'DOM', label:'Domingo', simple:true, title:'Descanso', note:'Recuperação.'}
+    ],
+    workouts: {
+      upperA: {
+        name:'Upper A',
+        tags:['Peito','Costas','Ombros','Braços'],
+        exercises:[
+          ex('Peito','Supino inclinado com halteres','3','6–10','2','2–3 min','Chest press convergente','Supino inclinado no Smith','Use pegada/ângulo sem dor; não precisa de barra.'),
+          ex('Peito','Chest press convergente','2','8–12','1–2','2 min','Supino com halteres pegada neutra','Crossover/cabo','Se já usou máquina como principal, troque por cabo.'),
+          ex('Costas','Puxada alta pronada','3','6–10','2','2–3 min','Puxada neutra','Barra fixa assistida','Evite balanço e mantenha controle.'),
+          ex('Costas','Remada apoiada no peito','2','8–12','1–2','2 min','Remada baixa no cabo','Remada máquina','Apoio reduz demanda lombar.'),
+          ex('Ombros','Elevação lateral no cabo/máquina','3','12–20','1–2','1,5–2 min','Elevação lateral com halteres','Máquina de deltoide lateral','Priorize amplitude confortável.'),
+          ex('Bíceps','Rosca inclinada com halteres','2','8–12','1','1,5–2 min','Rosca Scott máquina','Rosca no cabo','Sem balanço.'),
+          ex('Tríceps','Tríceps na polia com corda','2','10–15','1','1,5–2 min','Tríceps barra V','Tríceps unilateral no cabo','Cotovelos estáveis.')
+        ]
+      },
+      lowerA: {
+        name:'Lower A',
+        tags:['Quadríceps','Posterior','Glúteos','Panturrilhas'],
+        exercises:[
+          ex('Quadríceps','Leg press 45°','3','8–12','2','2–3 min','Hack squat','Agachamento no Smith','Amplitude controlada e confortável.'),
+          ex('Quadríceps','Cadeira extensora','3','10–15','1','1,5–2 min','Extensora unilateral','Sissy squat assistido','Controle a fase de descida.'),
+          ex('Posterior','Mesa/cadeira flexora','3','8–12','1–2','2 min','Flexora unilateral','Nordic assistido','Não precisa falhar.'),
+          ex('Posterior/glúteos','RDL / stiff','3','6–10','2','2–3 min','RDL com halteres','Good morning leve','Técnica e controle antes de carga.'),
+          ex('Glúteos','Hip thrust','2','8–12','1–2','2 min','Glute bridge','Extensão de quadril no cabo','Pausa breve no topo.'),
+          ex('Panturrilhas','Panturrilha em pé','3','8–12','1','1,5–2 min','Leg press para panturrilha','Smith em pé','Alongamento controlado.'),
+          ex('Panturrilhas','Panturrilha sentado','2','12–15','1','1,5–2 min','Panturrilha unilateral','Máquina equivalente','Amplitude completa confortável.'),
+          ex('Core','Crunch no cabo/máquina','3','10–15','1–2','1–1,5 min','Abdominal máquina','Crunch no solo','Evite usar o quadril para puxar.')
+        ]
+      },
+      upperB: {
+        name:'Upper B',
+        tags:['Peito','Costas','Ombros','Braços'],
+        exercises:[
+          ex('Peito','Supino com halteres pegada neutra','3','6–10','2','2–3 min','Chest press convergente','Supino inclinado baixo com halteres','Escolha esta variação se barra provoca dor.'),
+          ex('Peito','Crossover/crossover baixo para alto','2','10–15','1','1,5–2 min','Peck deck','Crucifixo no cabo','Não é necessário existir supino declinado.'),
+          ex('Costas','Puxada neutra','3','8–12','1–2','2–3 min','Puxada supinada','Barra fixa assistida','Use a pegada que permita melhor conforto.'),
+          ex('Costas','Remada baixa no cabo','2','8–12','1–2','2 min','Remada máquina','Remada unilateral com halter','Evite compensar com lombar.'),
+          ex('Ombros','Desenvolvimento em máquina','2','6–10','2','2–3 min','Desenvolvimento com halteres','Landmine press','Se houver dor, prefira amplitude/variação confortável.'),
+          ex('Ombros','Elevação lateral','3','12–20','1','1,5–2 min','Cabo unilateral','Máquina','Controle e sem impulso.'),
+          ex('Ombros','Crucifixo inverso/rear delt machine','2','12–20','1','1,5–2 min','Face pull','Crucifixo inverso no cabo','Foco no deltoide posterior.'),
+          ex('Bíceps','Rosca direta barra W','2','8–12','1','1,5–2 min','Rosca no cabo','Rosca Scott','Punho neutro/confortável.'),
+          ex('Tríceps','Tríceps francês na polia','2','8–12','1','1,5–2 min','Extensão acima da cabeça com corda','Tríceps unilateral','Se o ombro não gostar da posição, troque.')
+        ]
+      },
+      lowerB: {
+        name:'Lower B',
+        tags:['Quadríceps','Posterior','Unilateral','Panturrilhas'],
+        exercises:[
+          ex('Quadríceps','Hack squat ou Smith','3','6–10','2','2–3 min','Leg press','Agachamento goblet','Escolha o equipamento mais estável.'),
+          ex('Quadríceps','Leg press','2','10–15','1–2','2 min','Extensora','Agachamento no Smith','Não precisa repetir a mesma postura do Lower A.'),
+          ex('Posterior','Cadeira flexora','3','10–15','1','1,5–2 min','Mesa flexora','Flexora unilateral','Controle total.'),
+          ex('Unilateral','Agachamento búlgaro','2','8–12/cada','2','2 min','Passada','Step-up','Segure halteres se necessário.'),
+          ex('Glúteos','Hip thrust ou extensão de quadril','2','8–12','1–2','2 min','Glute bridge','Cabo','Pode remover se recuperação estiver ruim.'),
+          ex('Panturrilhas','Panturrilha sentado','3','10–15','1','1,5–2 min','Panturrilha no leg press','Panturrilha em pé','Amplitude controlada.'),
+          ex('Core','Elevação de pernas/cadeira romana','3','8–15','1–2','1–1,5 min','Abdominal reverso','Crunch máquina','Sem balanço.')
+        ]
+      }
+    }
+  },
+
+  full3x: {
+    label: '3x + Jiu-Jitsu',
+    rules: RULES_3X, swaps: [], refs: [],
+    schedule: [
+      {short:'SEG', label:'Segunda', workout:'upperA'},
+      {short:'TER', label:'Terça',   simple:true, title:'Jiu-Jitsu', note:'Dia de Jiu-Jitsu — sem musculação.'},
+      {short:'QUA', label:'Quarta',  workout:'lowerA'},
+      {short:'QUI', label:'Quinta',  simple:true, title:'Jiu-Jitsu', note:'Dia de Jiu-Jitsu — sem musculação.'},
+      {short:'SEX', label:'Sexta',   workout:'fullBodyB'},
+      {short:'SÁB', label:'Sábado',  workout:'cardioLeve'},
+      {short:'DOM', label:'Domingo', simple:true, title:'Descanso', note:'Recuperação.'}
+    ],
+    workouts: {
+      upperA: {
+        name:'Upper A',
+        exercises:[
+          exj('Supino inclinado com halteres (pegada confortável/neutra)','3','6–10','2–3',['Chest press convergente','Supino inclinado máquina','Flexão com pegadores (se sem dor)'],'Se houver dor no ombro, pare e escolha alternativa sem dor; não force amplitude.'),
+          exj('Chest press convergente','2','8–12','2',['Supino inclinado com halteres','Máquina de peitoral horizontal','Flexão com pegadores'],'Use amplitude confortável e ajuste a máquina.'),
+          exj('Puxada alta (pegada neutra ou pronada)','3','8–12','2',['Puxada supinada','Barra fixa assistida','Puxada unilateral na polia'],'Escolha pegada sem incômodo no ombro/cotovelo.'),
+          exj('Remada com peito apoiado','3','8–12','2',['Remada máquina','Remada baixa com cabo','Remada unilateral apoiada'],'Priorize apoio do tronco.'),
+          exj('Elevação lateral','3','12–20','1–2',['Elevação lateral na máquina','Elevação lateral unilateral na polia'],'Se incomodar, reduza carga/amplitude.'),
+          exj('Rosca Scott ou rosca com halteres','2','8–12','1–2',['Rosca máquina','Rosca na polia','Rosca martelo'],'Evite balanço do tronco.'),
+          exj('Tríceps na polia com corda','2','10–15','1–2',['Tríceps barra V','Extensão unilateral na polia','Máquina de tríceps'],'Não force se houver dor.')
+        ]
+      },
+      lowerA: {
+        name:'Lower A',
+        exercises:[
+          exj('Leg press','3','8–12','2–3',['Hack squat','Agachamento goblet','Cadeira extensora (se necessário)'],'Evite arredondar a lombar no fundo; use amplitude tolerada.'),
+          exj('Cadeira extensora','3','10–15','1–2',['Extensão unilateral na máquina','Agachamento Smith leve (se confortável)'],'Movimento controlado.'),
+          exj('Mesa flexora ou cadeira flexora','3','10–15','1–2',['Flexora em pé unilateral','Flexão de joelho na polia com tornozeleira'],'Use a máquina disponível.'),
+          exj('Terra romeno com halteres','2','8–10','2–3',['Pull-through na polia','Extensão de quadril no banco 45°','Máquina de glúteo'],'Pare se sentir dor lombar aguda ou dor irradiada.'),
+          exj('Hip thrust','2','8–12','2',['Glute drive','Ponte com halter','Extensão de quadril na máquina'],'Evite hiperextensão lombar no topo.'),
+          exj('Panturrilha em pé','3','10–15','1–2',['Panturrilha no leg press','Panturrilha no Smith'],'Amplitude confortável, sem quicar.'),
+          exj('Abdominal na máquina','3','10–15','1–2',['Crunch na polia','Dead bug','Prancha 20–45 s'],'Evite puxar o pescoço ou provocar dor.')
+        ]
+      },
+      fullBodyB: {
+        name:'Full Body B',
+        exercises:[
+          exj('Chest press ou supino com halteres em pegada confortável','3','8–12','2',['Chest press convergente','Supino inclinado com halteres','Flexão com pegadores'],'Evite supino reto com barra se causar dor no ombro.'),
+          exj('Remada baixa na polia','3','8–12','2',['Remada máquina','Remada com peito apoiado','Remada unilateral com halter'],'Evite impulso.'),
+          exj('Hack squat ou agachamento no Smith','2','8–12','2–3',['Leg press','Agachamento goblet','Cadeira extensora (se agachar incomodar)'],'Após Jiu-Jitsu de quinta, mantenha esforço moderado.'),
+          exj('Flexora','2','10–15','1–2',['Mesa flexora','Cadeira flexora','Flexora unilateral em pé'],'Escolha uma opção disponível.'),
+          exj('Elevação lateral','2','12–20','1–2',['Elevação lateral na máquina','Polia unilateral'],'Controle a descida.'),
+          exj('Rosca EZ','2','8–12','1–2',['Rosca na polia','Rosca martelo','Rosca com halteres'],'Use pegada confortável.'),
+          exj('Tríceps na polia','2','10–15','1–2',['Tríceps corda','Barra V','Máquina de tríceps'],'Sem dor articular.'),
+          exj('Panturrilha sentada','2','12–15','1–2',['Panturrilha em pé','Panturrilha no leg press'],'Faça sem quicar.')
+        ]
+      },
+      cardioLeve: {
+        name:'Cardio leve',
+        exercises:[
+          exj('Corrida leve ou caminhada rápida','1','20–30 min',null,['Bicicleta ergométrica','Elíptico','Caminhada leve'],'Só se recuperado. Se tornozelo doer, prefira baixo impacto.','Leve, conversável')
+        ]
+      }
+    }
+  }
+};
+
+
+// ---------- Demonstrações (exercises-dataset) ----------
+// Dados (nomes, passo a passo) do repositório github.com/hasaneyldrm/exercises-dataset (MIT).
+// GIFs: © Gym visual — https://gymvisual.com/ — NÃO cobertos pela licença MIT; carregados por link,
+// sem cópia. Para desligar as imagens, troque SHOW_GIFS para false.
+const SHOW_GIFS = true;
+const DATASET_COMMIT = '7455efae41b330c265e7cd4b78dfa848e7ce5ebd';
+const GIF_BASE = 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/' + DATASET_COMMIT + '/videos/';
+// nome em português -> [id no dataset, 1 se for aproximação]. Chaves "Principal|Troca" resolvem trocas genéricas ("Cabo", "Máquina").
+const MEDIA_MAP = {"Supino inclinado com halteres":["0314",0],"Supino inclinado com halteres (pegada confortável/neutra)":["1623",0],"Supino inclinado baixo com halteres":["0314",1],"Chest press convergente":["0577",1],"Supino inclinado no Smith":["0757",0],"Supino com halteres pegada neutra":["0352",0],"Crossover/cabo":["0227",0],"Crossover/crossover baixo para alto":["0179",0],"Crucifixo no cabo":["0188",0],"Peck deck":["0596",0],"Máquina de peitoral horizontal":["0577",0],"Supino inclinado máquina":["1299",0],"Flexão com pegadores":["0662",1],"Flexão com pegadores (se sem dor)":["0662",1],"Chest press ou supino com halteres em pegada confortável":["0577",0],"Puxada alta pronada":["0150",0],"Puxada alta (pegada neutra ou pronada)":["0150",0],"Puxada neutra":["0818",0],"Puxada supinada":["0245",0],"Barra fixa assistida":["0017",0],"Puxada unilateral na polia":["3563",0],"Remada apoiada no peito":["0327",0],"Remada com peito apoiado":["0327",0],"Remada baixa no cabo":["0861",0],"Remada baixa com cabo":["0861",0],"Remada baixa na polia":["0861",0],"Remada máquina":["1350",0],"Remada unilateral com halter":["0292",0],"Remada unilateral apoiada":["0292",0],"Elevação lateral no cabo/máquina":["0178",0],"Elevação lateral com halteres":["0334",0],"Elevação lateral":["0334",0],"Máquina de deltoide lateral":["0584",0],"Elevação lateral na máquina":["0584",0],"Elevação lateral unilateral na polia":["0192",0],"Elevação lateral|Cabo unilateral":["0192",0],"Elevação lateral|Polia unilateral":["0192",0],"Elevação lateral|Máquina":["0584",0],"Rosca inclinada com halteres":["0318",0],"Rosca Scott máquina":["0592",0],"Rosca máquina":["0575",0],"Rosca no cabo":["0868",0],"Rosca na polia":["0868",0],"Rosca Scott":["0070",0],"Rosca Scott ou rosca com halteres":["0372",0],"Rosca martelo":["0313",0],"Rosca com halteres":["0294",0],"Rosca direta barra W":["0447",0],"Rosca EZ":["0447",0],"Tríceps na polia com corda":["0200",0],"Tríceps corda":["0200",0],"Tríceps barra V":["0241",0],"Tríceps na polia|Barra V":["0241",0],"Tríceps unilateral no cabo":["1723",0],"Tríceps unilateral":["1723",0],"Extensão unilateral na polia":["1723",0],"Máquina de tríceps":["0607",0],"Tríceps na polia":["0201",0],"Tríceps francês na polia":["0194",0],"Extensão acima da cabeça com corda":["0194",0],"Desenvolvimento em máquina":["0603",0],"Desenvolvimento com halteres":["0405",0],"Crucifixo inverso/rear delt machine":["0602",0],"Face pull":["0203",1],"Crucifixo inverso no cabo":["0154",0],"Leg press 45°":["1463",0],"Leg press":["1463",0],"Hack squat":["0743",0],"Hack squat ou Smith":["0743",0],"Hack squat ou agachamento no Smith":["0743",0],"Agachamento no Smith":["0770",0],"Agachamento Smith leve (se confortável)":["0770",0],"Cadeira extensora":["0585",0],"Cadeira extensora (se necessário)":["0585",0],"Cadeira extensora (se agachar incomodar)":["0585",0],"Extensora":["0585",0],"Extensora unilateral":["0585",1],"Extensão unilateral na máquina":["0585",1],"Sissy squat assistido":["1489",1],"Mesa/cadeira flexora":["0586",0],"Mesa flexora":["0586",0],"Mesa flexora ou cadeira flexora":["0586",0],"Cadeira flexora":["0599",0],"Flexora":["0599",0],"Flexora unilateral":["0582",1],"Flexora em pé unilateral":["0582",1],"Flexora unilateral em pé":["0582",1],"Nordic assistido":["0496",1],"RDL / stiff":["0085",0],"RDL com halteres":["1459",0],"Terra romeno com halteres":["1459",0],"Good morning leve":["0044",0],"Hip thrust":["1409",1],"Hip thrust ou extensão de quadril":["1409",1],"Glute bridge":["3013",0],"Glute drive":["1409",1],"Ponte com halter":["1409",1],"Extensão de quadril no cabo":["0228",0],"Hip thrust ou extensão de quadril|Cabo":["0228",0],"Extensão de quadril na máquina":["2286",0],"Máquina de glúteo":["2286",0],"Extensão de quadril no banco 45°":["0489",0],"Pull-through na polia":["0196",0],"Panturrilha em pé":["0605",0],"Leg press para panturrilha":["1391",0],"Panturrilha no leg press":["1391",0],"Smith em pé":["0773",0],"Panturrilha no Smith":["0773",0],"Panturrilha sentado":["0594",0],"Panturrilha sentada":["0594",0],"Panturrilha unilateral":["0409",0],"Panturrilha sentado|Máquina equivalente":["2335",1],"Crunch no cabo/máquina":["0175",0],"Crunch na polia":["0175",0],"Abdominal máquina":["1452",0],"Crunch máquina":["1452",0],"Abdominal na máquina":["1452",0],"Crunch no solo":["0274",0],"Dead bug":["0276",0],"Prancha 20–45 s":["2135",1],"Elevação de pernas/cadeira romana":["2963",0],"Abdominal reverso":["0872",0],"Agachamento búlgaro":["0410",0],"Passada":["0336",0],"Step-up":["0431",0],"Agachamento goblet":["1760",0],"Corrida leve ou caminhada rápida":["0685",0],"Bicicleta ergométrica":["0798",0],"Elíptico":["2141",0],"Caminhada leve":["3666",1]};
+// id -> {n: nome em inglês, g: arquivo do GIF, es: passos em espanhol}
+const MEDIA_LIB = {"0017":{"n":"assisted pull-up","g":"0017-kiJ4Z2K.gif","es":["Ajusta la máquina a los valores de peso y altura deseados.","Agarra las agarraderas con un agarre prono, un poco más separadas que el ancho de los hombros.","Cuélgate con los brazos completamente extendidos y los pies sin tocar el suelo.","Activa los músculos de la espalda y lleva el cuerpo hacia arriba hacia las agarraderas, manteniendo los codos cerca del cuerpo.","Continúa subiendo hasta que la barbilla quede por encima de las agarraderas.","Haz una pausa por un momento en la parte superior, luego baja lentamente el cuerpo de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0044":{"n":"barbell good morning","g":"0044-XlZ4lAC.gif","es":["Empieza de pie con los pies separados a la altura de los hombros y la barra apoyada sobre la parte superior de la espalda.","Manteniendo la espalda recta y el core activado, flexiona las caderas hacia delante, empujando los glúteos hacia atrás como si intentaras tocar la pared detrás de ti con ellos.","Baja el torso hasta que quede paralelo al suelo, sintiendo un estiramiento en los isquiotibiales.","Haz una pausa breve y luego vuelve a la posición inicial apretando los glúteos y empujando las caderas hacia delante.","Repite el número de repeticiones deseado."]},"0070":{"n":"barbell preacher curl","g":"0070-qOgPVf6.gif","es":["Siéntate en un banco predicador con los brazos superiores apoyados en el cojín y el pecho contra el soporte.","Agarra la barra con un agarre supino, un poco más ancho que la separación de los hombros.","Manteniendo los brazos superiores fijos, exhala y levanta la barra hacia los hombros.","Haz una pausa breve en la parte alta, apretando los bíceps.","Inhala y baja lentamente la barra de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0085":{"n":"barbell romanian deadlift","g":"0085-wQ2c4XD.gif","es":["Ponte de pie con los pies separados a la altura de los hombros y los dedos de los pies apuntando hacia delante.","Sujeta la barra con un agarre pronado, manos un poco más separadas que el ancho de los hombros.","Flexiona las caderas, manteniendo la espalda recta y las rodillas ligeramente flexionadas.","Baja la barra hacia el suelo, manteniéndola cerca del cuerpo.","Siente el estiramiento en los isquiotibiales mientras bajas la barra.","Cuando sientas el estiramiento en los isquiotibiales, empuja las caderas hacia delante y ponte de pie.","Aprieta los glúteos en la parte alta del movimiento.","Baja la barra de vuelta a la posición inicial y repite el número de repeticiones deseado."]},"0150":{"n":"cable bar lateral pulldown","g":"0150-eYnzaCm.gif","es":["Ajusta la polea del cable a una posición alta y coloca una barra recta.","Siéntate frente a la máquina de cable con los pies planos en el suelo y las rodillas ligeramente flexionadas.","Sujeta la barra con agarre prono, un poco más separado que el ancho de los hombros.","Inclínate ligeramente hacia atrás y mantén el pecho elevado, conservando un ligero arco en la zona lumbar.","Tira de la barra hacia el pecho, guiando el movimiento con los codos y juntando los omóplatos.","Haz una pausa breve en la parte más baja del movimiento, luego vuelve lentamente la barra a la posición inicial.","Repite el número de repeticiones deseado."]},"0154":{"n":"cable cross-over revers fly","g":"0154-aqvSOQE.gif","es":["Coloca una agarradera en D en cada cable de polea baja y ponte de pie en el centro de la máquina de cable cruzado.","Sujeta las agarraderas con agarre prono (palmas hacia abajo) y da un paso hacia adelante, colocando los pies separados a la altura de los hombros.","Flexiona ligeramente las rodillas e inclínate hacia adelante desde la cintura, manteniendo la espalda recta y el abdomen activado.","Con los brazos extendidos hacia los lados y ligeramente flexionados en los codos, exhala y junta los omóplatos mientras tiras de los cables hacia atrás y hacia arriba en un movimiento de apertura inversa.","Haz una pausa breve en el punto máximo de contracción, luego inhala y vuelve lentamente a la posición inicial.","Repite el número de repeticiones deseado."]},"0175":{"n":"cable kneeling crunch","g":"0175-WW95auq.gif","es":["Sujeta una agarradera de cuerda a una polea alta y ponte de rodillas de espaldas a la máquina.","Sujeta la agarradera de cuerda con ambas manos y colócala detrás de la cabeza, manteniendo los codos hacia afuera a los lados.","Manteniendo las caderas inmóviles, flexiona la cintura y encoge el torso hacia los muslos.","Haz una pausa por un momento en la parte inferior, luego regresa lentamente a la posición inicial.","Repite el número de repeticiones deseado."]},"0178":{"n":"cable lateral raise","g":"0178-goJ6ezq.gif","es":["Ponte de pie con los pies separados a la altura de los hombros y sujeta las agarraderas del cable con un agarre prono.","Mantén los brazos rectos y el core activado.","Levanta los brazos hacia los lados hasta que queden paralelos al suelo.","Haz una pausa por un momento en la parte superior, luego baja lentamente los brazos de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0179":{"n":"cable low fly","g":"0179-FVmZVhk.gif","es":["Sujeta las agarraderas a las poleas bajas de una máquina de cable y selecciona un peso adecuado.","Ponte de pie en el centro de la máquina con los pies separados a la altura de los hombros y una ligera flexión en las rodillas.","Sujeta las agarraderas con un agarre prono y extiende los brazos hacia los lados, manteniendo una ligera flexión en los codos.","Manteniendo el control, lleva lentamente los brazos hacia adelante con un movimiento amplio, cruzándolos frente al cuerpo.","Haz una pausa por un momento en el punto más alto del movimiento, sintiendo el estiramiento en los músculos del pecho.","Invierte el movimiento y regresa lentamente los brazos a la posición inicial, manteniendo la tensión en los músculos del pecho durante todo el recorrido.","Repite el número de repeticiones deseado."]},"0188":{"n":"cable middle fly","g":"0188-xLYSdtg.gif","es":["Sujeta los cables a ambos lados de una máquina de cable a la altura del pecho.","Ponte de pie en el centro de la máquina con un pie ligeramente delante del otro.","Sujeta las agarraderas con un agarre prono y extiende los brazos hacia los lados.","Mantén una ligera flexión en los codos y conserva una leve inclinación hacia adelante.","Activa los músculos del pecho y lleva los brazos hacia adelante con un movimiento amplio.","Haz una pausa por un momento en el centro y luego regresa lentamente los brazos a la posición inicial.","Repite el número de repeticiones deseado."]},"0192":{"n":"cable one arm lateral raise","g":"0192-wEulIzp.gif","es":["Ponte de pie con los pies separados a la altura de los hombros, frente a la máquina de cable.","Sujeta la agarradera del cable con una mano, con la palma hacia abajo, y colócate lo suficientemente alejado de la máquina para que haya tensión en el cable.","Mantén el brazo recto y levántalo lentamente hacia el lado hasta que quede paralelo al suelo.","Haz una pausa breve en la parte más alta, luego baja lentamente el brazo de vuelta a la posición inicial.","Repite el número de repeticiones deseado, luego cambia de lado."]},"0194":{"n":"cable overhead triceps extension (rope attachment)","g":"0194-2IxROQ1.gif","es":["Sujeta una cuerda a una máquina de cable en una posición alta.","Ponte de pie de espaldas a la máquina con los pies separados a la altura de los hombros.","Sujeta la cuerda con ambas manos, con las palmas una frente a la otra, y lleva las manos por encima de la cabeza.","Mantén la parte superior de los brazos cerca de la cabeza y los codos apuntando hacia adelante.","Baja lentamente la cuerda detrás de la cabeza flexionando los codos.","Haz una pausa breve y luego extiende los brazos de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0196":{"n":"cable pull through (with rope)","g":"0196-OM46QHm.gif","es":["Ponte de pie de espaldas a la máquina de cable con los pies separados a la altura de los hombros.","Agarra el accesorio de cuerda con ambas manos y da un paso hacia adelante, creando tensión en el cable.","Flexiona las caderas y baja la parte superior del cuerpo hasta que quede paralela al suelo, manteniendo la espalda recta.","Activa los glúteos y los isquiotibiales para llevar el cuerpo de vuelta hacia arriba, a la posición inicial.","Repite el número de repeticiones deseado."]},"0200":{"n":"cable pushdown (with rope attachment)","g":"0200-dU605di.gif","es":["Sujeta un accesorio de cuerda a una polea alta en una máquina de cable.","Ponte de pie frente a la máquina con los pies separados a la altura de los hombros y una ligera flexión en las rodillas.","Sujeta la cuerda con un agarre prono, con las palmas una frente a la otra.","Mantén los codos cerca de los costados y los brazos superiores quietos durante todo el ejercicio.","Exhala y empuja la cuerda hacia abajo extendiendo los codos hasta que los brazos queden completamente extendidos.","Haz una pausa por un momento, luego inhala y regresa lentamente a la posición inicial permitiendo que los codos se flexionen.","Repite el número de repeticiones deseado."]},"0201":{"n":"cable pushdown","g":"0201-3ZflifB.gif","es":["Sujeta una barra recta a una máquina de cable con polea alta.","Ponte de pie frente a la máquina con los pies separados a la altura de los hombros y una ligera flexión en las rodillas.","Sujeta la barra con un agarre prono, con las manos separadas a la altura de los hombros.","Mantén los codos cerca de los costados y los brazos superiores quietos.","Exhala y empuja la barra hacia abajo hasta que los codos queden completamente extendidos.","Haz una pausa por un momento, luego inhala y regresa lentamente la barra a la posición inicial.","Repite el número de repeticiones deseado."]},"0203":{"n":"cable rear delt row (with rope)","g":"0203-wqNPGCg.gif","es":["Sujeta una agarradera de cuerda a una máquina de cable con polea baja.","Ponte de pie frente a la máquina con los pies separados a la altura de los hombros.","Sujeta la agarradera de cuerda con un agarre prono, con las palmas una frente a la otra.","Flexiona ligeramente las rodillas e inclínate hacia adelante desde las caderas, manteniendo la espalda recta.","Mantén los codos ligeramente flexionados y jala la cuerda hacia el pecho, apretando los omóplatos entre sí.","Haz una pausa por un momento en la parte más alta del movimiento y luego libera lentamente la tensión, regresando a la posición inicial.","Repite el número de repeticiones deseado."]},"0227":{"n":"cable standing fly","g":"0227-Pr9Rhf4.gif","es":["Coloca los mangos en los cables a la altura del pecho.","Ponte de pie con los pies separados a la altura de los hombros, de espaldas a la máquina de cable.","Agarra los mangos con un agarre prono, con las palmas hacia adelante.","Da un paso adelante para crear tensión en los cables.","Mantén el core activado y la espalda recta durante todo el ejercicio.","Con una ligera flexión en los codos, lleva lentamente los brazos hacia adelante y júntalos frente al pecho.","Aprieta los músculos del pecho en el punto máximo del movimiento.","Invierte lentamente el movimiento, regresando los brazos a la posición inicial.","Repite el número de repeticiones deseado."]},"0228":{"n":"cable standing hip extension","g":"0228-Kpajagk.gif","es":["Sujeta un cable a una polea baja y ponte de pie de espaldas a la máquina.","Coloca el cable alrededor de tu tobillo y ponte de pie con los pies separados a la altura de los hombros.","Mantén el core activado y la espalda recta durante todo el ejercicio.","Extiende lentamente la pierna hacia atrás, apretando los glúteos en la parte alta del movimiento.","Haz una pausa breve y luego vuelve a la posición inicial.","Repite el número de repeticiones deseado.","Cambia de lado y repite con la otra pierna."]},"0241":{"n":"cable triceps pushdown (v-bar)","g":"0241-gAwDzB3.gif","es":["Coloca un accesorio en V en la máquina de cable en el ajuste más alto.","Ponte de pie frente a la máquina de cable con los pies separados a la altura de los hombros.","Agarra el accesorio en V con un agarre prono, con las palmas hacia abajo y las manos separadas a la altura de los hombros.","Mantén los codos cerca de los costados y los brazos superiores quietos durante todo el ejercicio.","Activa los tríceps y exhala mientras empujas el accesorio en V hacia abajo hasta que los brazos estén completamente extendidos.","Haz una pausa breve en la parte baja del movimiento, apretando los tríceps.","Inhala mientras regresas lentamente el accesorio en V a la posición inicial, manteniendo el control.","Repite el número de repeticiones deseado."]},"0245":{"n":"cable underhand pulldown","g":"0245-xBYcQHj.gif","es":["Ajusta la máquina de cable de modo que la barra de jalón quede a una altura por encima de tu cabeza.","Siéntate y agarra la barra de jalón con un agarre supino, con las manos un poco más separadas que el ancho de los hombros.","Mantén la espalda recta e inclínate ligeramente hacia atrás.","Jala la barra hacia el pecho, apretando los omóplatos entre sí.","Haz una pausa por un momento en la parte baja del movimiento y luego suelta lentamente la barra de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0274":{"n":"crunch floor","g":"0274-TFqbd8t.gif","es":["Túmbate sobre tu espalda con las rodillas flexionadas y los pies apoyados en el suelo.","Coloca las manos detrás de la cabeza con los codos apuntando hacia afuera.","Activa el abdomen y levanta los hombros del suelo, flexionándote hacia adelante en dirección a las rodillas.","Haz una pausa breve en la parte alta, luego baja lentamente los hombros de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0276":{"n":"dead bug","g":"0276-iny3m5y.gif","es":["Túmbate boca arriba con los brazos extendidos hacia el techo.","Flexiona las rodillas y levanta las piernas del suelo, formando un ángulo de 90 grados en las caderas y las rodillas.","Activa el core y la zona lumbar para presionar la zona lumbar contra el suelo.","Baja lentamente el brazo derecho y la pierna izquierda hacia el suelo, manteniéndolos rectos y justo por encima del suelo.","Haz una pausa breve y luego vuelve a la posición inicial.","Repite el movimiento con el brazo izquierdo y la pierna derecha.","Continúa alternando lados durante el número de repeticiones deseado."]},"0292":{"n":"dumbbell one arm bent-over row","g":"0292-C0MA9bC.gif","es":["Ponte de pie con los pies separados a la altura de los hombros, sosteniendo una mancuerna en una mano con la palma hacia el cuerpo.","Flexiona ligeramente las rodillas e inclínate hacia adelante desde las caderas, manteniendo la espalda recta y el core activado.","Deja que la mancuerna cuelgue recta hacia el suelo, con el brazo completamente extendido.","Tira de la mancuerna hacia el pecho, manteniendo el codo cerca del cuerpo y juntando los omóplatos.","Haz una pausa breve en la parte más alta, luego baja lentamente la mancuerna de vuelta a la posición inicial.","Repite el número de repeticiones deseado, luego cambia de lado."]},"0294":{"n":"dumbbell biceps curl","g":"0294-NbVPDMW.gif","es":["Ponte de pie con una mancuerna en cada mano, con las palmas hacia adelante y los brazos completamente extendidos.","Manteniendo los brazos superiores fijos, exhala y levanta el peso mientras contraes los bíceps.","Continúa levantando las pesas hasta que los bíceps estén completamente contraídos y las mancuernas estén a la altura de los hombros.","Mantén la posición contraída durante una breve pausa mientras aprietas los bíceps.","Inhala y comienza a bajar lentamente las mancuernas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0313":{"n":"dumbbell hammer curl","g":"0313-slDvUAU.gif","es":["Ponte de pie con una mancuerna en cada mano, con las palmas mirando hacia el torso.","Mantén los codos cerca del torso y gira las palmas de las manos hasta que queden mirando hacia adelante.","Esta será tu posición inicial.","Ahora, manteniendo los brazos superiores quietos, exhala y flexiona los brazos contrayendo los bíceps.","Continúa levantando las pesas hasta que los bíceps estén completamente contraídos y las mancuernas estén a la altura de los hombros.","Mantén la posición contraída durante una breve pausa mientras aprietas los bíceps.","Luego, inhala y comienza a bajar lentamente las mancuernas de vuelta a la posición inicial.","Repite el número de repeticiones recomendado."]},"0314":{"n":"dumbbell incline bench press","g":"0314-ns0SIbU.gif","es":["Coloca un banco inclinado a un ángulo de 45 grados.","Siéntate en el banco con los pies apoyados en el suelo y la espalda firmemente apoyada contra el banco.","Sostén una mancuerna en cada mano, con las palmas hacia adelante, y levántalas hasta la altura de los hombros.","Baja lentamente las mancuernas hacia los lados del pecho, manteniendo los codos en un ángulo de 90 grados.","Empuja las mancuernas de nuevo hacia arriba hasta la posición inicial, extendiendo completamente los brazos.","Repite el número de repeticiones deseado."]},"0318":{"n":"dumbbell incline curl","g":"0318-ae9UoXQ.gif","es":["Ajusta un banco inclinado a un ángulo de 45 grados y siéntate en él con una mancuerna en cada mano, con las palmas hacia adelante.","Apoya los brazos superiores en el banco inclinado y deja que los codos cuelguen hacia abajo, extendiendo completamente los brazos.","Manteniendo los brazos superiores fijos, exhala y levanta el peso mientras contraes los bíceps.","Continúa levantando las mancuernas hasta que los bíceps estén completamente contraídos y las mancuernas estén a la altura de los hombros.","Mantén la posición contraída durante una breve pausa mientras aprietas los bíceps.","Inhala y comienza a bajar lentamente las mancuernas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0327":{"n":"dumbbell incline row","g":"0327-7vG5o25.gif","es":["Coloca un banco inclinado a un ángulo de 45 grados.","Toma una mancuerna en cada mano y siéntate en el banco con el pecho apoyado contra la inclinación.","Extiende completamente los brazos, dejando que las mancuernas cuelguen rectas hacia abajo desde los hombros.","Tira de las mancuernas hacia arriba, hacia el pecho, apretando los omóplatos entre sí.","Haz una pausa breve en la parte alta, luego baja lentamente las mancuernas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0334":{"n":"dumbbell lateral raise","g":"0334-DsgkuIt.gif","es":["Ponte de pie con los pies separados a la altura de los hombros y sostén una mancuerna en cada mano, con las palmas hacia el cuerpo.","Mantén la espalda recta y activa el core.","Levanta los brazos hacia los lados hasta que queden paralelos al suelo, manteniendo una ligera flexión en los codos.","Haz una pausa por un momento en la parte superior, luego baja lentamente los brazos de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0336":{"n":"dumbbell lunge","g":"0336-RRWFUcw.gif","es":["Ponte de pie con los pies separados a la altura de los hombros, sujetando una mancuerna en cada mano.","Da un paso adelante con el pie derecho, bajando el cuerpo hasta una posición de zancada.","Mantén la espalda recta y el pecho erguido mientras bajas el cuerpo.","Empuja con el talón derecho para regresar a la posición inicial.","Repite con la pierna izquierda.","Alterna las piernas el número de repeticiones deseado."]},"0352":{"n":"dumbbell neutral grip bench press","g":"0352-pP8wP2P.gif","es":["Túmbate sobre un banco con los pies apoyados en el suelo y la espalda presionada contra el banco.","Sostén una mancuerna en cada mano con agarre neutro (palmas enfrentadas entre sí) y los brazos extendidos rectos hacia arriba sobre el pecho.","Baja lentamente las mancuernas hacia el pecho, manteniendo los codos cerca del cuerpo.","Haz una pausa por un momento en la parte inferior, luego empuja las mancuernas de nuevo hacia arriba hasta la posición inicial, extendiendo completamente los brazos.","Repite el número de repeticiones deseado."]},"0372":{"n":"dumbbell preacher curl","g":"0372-jivWf8n.gif","es":["Siéntate en un banco scott con la parte superior de los brazos apoyada en la almohadilla y el pecho contra ella.","Sostén una mancuerna en cada mano con las palmas hacia arriba y los brazos completamente extendidos.","Manteniendo los brazos superiores fijos, exhala y levanta el peso mientras contraes los bíceps.","Continúa levantando las mancuernas hasta que los bíceps estén completamente contraídos y las mancuernas estén a la altura de los hombros.","Mantén la posición contraída durante una breve pausa mientras aprietas los bíceps.","Inhala y comienza a bajar lentamente las mancuernas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0405":{"n":"dumbbell seated shoulder press","g":"0405-znQUdHY.gif","es":["Siéntate en un banco con una mancuerna en cada mano, apoyadas en los muslos.","Sube las mancuernas hasta la altura de los hombros, con las palmas hacia adelante.","Presiona las mancuernas hacia arriba hasta que los brazos queden completamente extendidos por encima de la cabeza.","Haz una pausa por un momento en la parte superior, luego baja lentamente las mancuernas de vuelta a la altura de los hombros.","Repite el número de repeticiones deseado."]},"0409":{"n":"dumbbell single leg calf raise","g":"0409-1kB3Wmk.gif","es":["Ponte de pie en el borde de un escalón o plataforma, con los talones colgando y la punta de los pies sobre el escalón.","Sujeta una mancuerna con una mano y coloca la otra mano sobre una pared o barandilla para apoyarte.","Eleva el talón lo más alto posible, levantando el cuerpo sobre la punta de los pies.","Haz una pausa por un momento en la parte superior, luego baja lentamente el talón por debajo del nivel del escalón.","Repite el número de repeticiones deseado, luego cambia a la otra pierna."]},"0410":{"n":"dumbbell single leg split squat","g":"0410-qx4fgX7.gif","es":["Ponte de pie con los pies separados a la altura de los hombros, sujetando una mancuerna en cada mano.","Da un paso hacia adelante con un pie y coloca los pies de modo que el pie delantero quede plano en el suelo y el pie trasero quede elevado sobre un banco o escalón.","Baja el cuerpo flexionando la rodilla y la cadera delanteras, manteniendo la rodilla trasera ligeramente flexionada y el talón trasero levantado del suelo.","Continúa bajando hasta que el muslo delantero quede paralelo al suelo, luego empuja con el talón delantero para volver a la posición inicial.","Repite el número de repeticiones deseado y luego cambia de pierna y repite."]},"0431":{"n":"dumbbell step-up","g":"0431-aXtJhlg.gif","es":["Ponte de pie frente a un banco o escalón con una mancuerna en cada mano, con las palmas hacia tu cuerpo.","Coloca el pie derecho sobre el banco o escalón, asegurándote de que todo el pie esté en contacto con la superficie.","Empuja con el talón derecho y sube el cuerpo sobre el banco o escalón, enderezando la pierna derecha.","Sube el pie izquierdo hasta el banco o escalón, quedando completamente erguido.","Baja con el pie izquierdo, seguido del pie derecho, volviendo a la posición inicial.","Repite el número de repeticiones deseado, luego cambia de pierna."]},"0447":{"n":"ez barbell curl","g":"0447-6TG6x2w.gif","es":["Ponte de pie con los pies separados a la altura de los hombros y sostén la barra EZ con agarre supino, palmas hacia arriba.","Mantén los codos cerca del torso y los brazos superiores quietos durante todo el movimiento.","Exhala mientras subes la barra hacia los hombros, contrayendo los bíceps.","Haz una pausa breve en la parte más alta, luego inhala mientras bajas lentamente la barra de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0489":{"n":"hyperextension","g":"0489-zhMwOwE.gif","es":["Ajusta el banco de hiperextensiones para que la parte superior de los muslos quede apoyada en la almohadilla y los pies queden asegurados.","Cruza los brazos sobre el pecho o coloca las manos detrás de la cabeza.","Baja la parte superior del cuerpo hacia el suelo manteniendo la espalda recta.","Haz una pausa breve en la parte baja, luego eleva la parte superior del cuerpo hasta que quede alineada con las piernas.","Repite el número de repeticiones deseado."]},"0496":{"n":"inverse leg curl (bench support)","g":"0496-ms7tjSG.gif","es":["Túmbate boca abajo en un banco con las caderas en el borde y las piernas extendidas rectas detrás de ti.","Sujétate del banco para mayor apoyo.","Manteniendo la parte superior del cuerpo quieta, dobla las rodillas y curva las piernas hacia los glúteos.","Haz una pausa breve en la parte superior, luego extiende lentamente las piernas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0575":{"n":"lever bicep curl","g":"0575-q6y3OhV.gif","es":["Ajusta la altura del asiento y colócate en la máquina con la espalda apoyada en la almohadilla.","Sujeta las asas con un agarre supino, con las palmas hacia arriba, y mantén los codos cerca de los costados.","Exhala y flexiona las asas hacia arriba, contrayendo los bíceps.","Haz una pausa breve en la parte más alta del movimiento, contrayendo los bíceps.","Inhala y baja lentamente los mangos de vuelta a la posición inicial, extendiendo completamente los brazos.","Repite el número de repeticiones deseado."]},"0577":{"n":"lever chest press","g":"0577-T0yTjgW.gif","es":["Ajusta la altura del asiento y colócate en la máquina con la espalda totalmente apoyada en la almohadilla.","Sujeta las asas con un agarre prono y coloca los codos en un ángulo de 90 grados.","Empuja las asas hacia adelante hasta que los brazos queden completamente extendidos, exhalando durante el movimiento.","Haz una pausa breve al final del movimiento, luego vuelve lentamente a la posición inicial, inhalando mientras lo haces.","Repite el número de repeticiones deseado."]},"0582":{"n":"lever kneeling leg curl","g":"0582-nnmCTLN.gif","es":["Ajusta la máquina a tu cuerpo y selecciona el peso deseado.","Arrodíllate en la máquina mirando hacia abajo, con las rodillas apoyadas en la almohadilla y los pies asegurados bajo las almohadillas para los pies.","Sujeta las asas o los lados de la máquina para mayor estabilidad.","Manteniendo quieta la parte superior del cuerpo, exhala y flexiona las piernas hacia los glúteos doblando las rodillas.","Haz una pausa breve en la parte más alta del movimiento, contrayendo los isquiotibiales.","Inhala y baja lentamente las piernas de vuelta a la posición inicial, extendiendo por completo las rodillas.","Repite el número de repeticiones deseado."]},"0584":{"n":"lever lateral raise","g":"0584-dRTfGZT.gif","es":["Ajusta la altura del asiento y colócate en la máquina con la espalda apoyada en la almohadilla.","Sujeta las asas con un agarre prono y mantén los brazos rectos.","Exhala y levanta los brazos hacia los lados hasta que queden paralelos al suelo.","Haz una pausa breve en lo alto, luego inhala y baja lentamente los brazos de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0585":{"n":"lever leg extension","g":"0585-my33uHU.gif","es":["Ajusta la altura del asiento y el respaldo de la máquina a tu cuerpo.","Siéntate en la máquina con la espalda apoyada en el respaldo y los pies sobre la almohadilla para los pies.","Sujeta las asas o las barras laterales para mayor estabilidad.","Extiende las piernas hacia adelante enderezando las rodillas, levantando el peso.","Haz una pausa breve en lo alto, luego baja lentamente el peso de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0586":{"n":"lever lying leg curl","g":"0586-17lJ1kr.gif","es":["Ajusta la máquina a tu cuerpo y selecciona el peso deseado.","Túmbate boca abajo en la máquina con las piernas rectas y los talones contra la palanca acolchada.","Sujeta las asas o los lados de la máquina para mayor estabilidad.","Manteniendo la parte superior del cuerpo inmóvil, exhala y flexiona las piernas hacia arriba tanto como sea posible sin levantar las caderas de la almohadilla.","Mantén la posición contraída durante una pausa breve mientras aprietas los isquiotibiales.","Inhala y baja lentamente la palanca de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0592":{"n":"lever preacher curl","g":"0592-b6hQYMb.gif","es":["Ajusta la altura del asiento y colócate en la máquina de palanca.","Coloca los brazos superiores en la almohadilla y sujeta las asas con un agarre supino.","Mantén la espalda recta y los codos colocados sobre la almohadilla.","Exhala y flexiona los antebrazos hacia los brazos superiores, contrayendo los bíceps.","Haz una pausa breve en la parte más alta del movimiento, contrayendo los bíceps.","Inhala y baja lentamente las asas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0594":{"n":"lever seated calf raise","g":"0594-bOOdeyc.gif","es":["Ajusta la altura del asiento de modo que las rodillas queden ligeramente flexionadas y los pies queden planos sobre la placa para los pies.","Coloca los dedos de los pies sobre la placa para los pies, con los talones colgando fuera del borde.","Sujeta las asas o los lados del asiento para mayor estabilidad.","Empuja con la parte delantera de los pies para elevar los talones tan alto como sea posible.","Haz una pausa breve en la parte alta y luego baja lentamente los talones de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0596":{"n":"lever seated fly","g":"0596-v3xmPAR.gif","es":["Ajusta la altura del asiento y colócate en la máquina con la espalda apoyada en la almohadilla.","Agarra las asas con un agarre pronado y mantén los codos ligeramente flexionados.","Exhala y empuja las asas hacia adelante, juntándolas frente a tu pecho.","Haz una pausa por un momento, contrayendo los músculos del pecho.","Inhala y vuelve lentamente a la posición inicial, permitiendo que los músculos del pecho se estiren.","Repite el número de repeticiones deseado."]},"0599":{"n":"lever seated leg curl","g":"0599-Zg3XY7P.gif","es":["Ajusta la máquina a tu cuerpo y siéntate en ella con la espalda apoyada en el respaldo.","Coloca la parte baja de las piernas debajo de la palanca acolchada, justo por encima de los tobillos.","Sujeta las asas a los lados de la máquina para mayor apoyo.","Manteniendo la parte superior de las piernas inmóvil, exhala y flexiona las piernas hacia arriba todo lo que puedas.","Mantén la posición contraída durante una pausa breve mientras aprietas los isquiotibiales.","Inhala y baja lentamente la palanca de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0602":{"n":"lever seated reverse fly","g":"0602-myfUsKf.gif","es":["Ajusta la altura del asiento y colócate en la máquina con el pecho contra la almohadilla y los pies planos en el suelo.","Agarra las asas con un agarre prono y mantén los brazos ligeramente flexionados.","Exhala y junta las escápulas mientras llevas las asas hacia atrás y hacia afuera, alejándolas de tu cuerpo.","Haz una pausa breve en el punto máximo de contracción, luego inhala y vuelve lentamente a la posición inicial.","Repite el número de repeticiones deseado."]},"0603":{"n":"lever shoulder press","g":"0603-67n3r98.gif","es":["Ajusta la altura del asiento y colócate en la máquina con la espalda apoyada en el respaldo.","Agarra las asas con un agarre prono y coloca las manos a la altura de los hombros.","Empuja las asas hacia arriba hasta que los brazos queden completamente extendidos, pero sin bloquear los codos.","Haz una pausa breve en lo alto, luego baja lentamente las asas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0605":{"n":"lever standing calf raise","g":"0605-ykUOVze.gif","es":["Ajusta la máquina a tu altura y ponte de pie con los pies separados a la altura de los hombros.","Coloca los hombros debajo de las almohadillas y sujétate de las asas para mayor estabilidad.","Eleva los talones tan alto como puedas extendiendo los tobillos.","Haz una pausa breve en la parte alta y luego baja lentamente los talones de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0607":{"n":"lever triceps extension","g":"0607-Ser9eQp.gif","es":["Ajusta la altura del asiento y colócate en la máquina con la espalda apoyada en la almohadilla.","Agarra las asas con un agarre prono y extiende completamente los brazos frente a ti.","Manteniendo la parte superior de los brazos inmóvil, baja lentamente las asas hacia tu frente flexionando los codos.","Haz una pausa por un momento en la parte baja y luego empuja las asas de vuelta hacia arriba hasta la posición inicial extendiendo los brazos.","Repite el número de repeticiones deseado."]},"0662":{"n":"push-up","g":"0662-I4hDWkc.gif","es":["Comienza en una posición de plancha alta con las manos un poco más separadas que la anchura de los hombros y los pies juntos.","Activa el core y baja el cuerpo hacia el suelo flexionando los codos, manteniendo el cuerpo en línea recta.","Haz una pausa cuando el pecho esté justo por encima del suelo y luego empújate de vuelta a la posición inicial estirando los brazos.","Repite el número de repeticiones deseado."]},"0685":{"n":"run","g":"0685-oLrKqDH.gif","es":["Comienza de pie con los pies separados a la altura de la cadera.","Activa el core y mantén la parte superior del cuerpo relajada.","Comienza a trotar en el lugar, levantando las rodillas hacia el pecho y aterrizando suavemente sobre la punta de los pies.","Mantén un ritmo constante y continúa trotando durante la duración o distancia deseada.","Recuerda respirar profundamente y mantener una buena postura durante todo el ejercicio."]},"0743":{"n":"sled hack squat","g":"0743-Qa55kX1.gif","es":["Ajusta la máquina de trineo a una posición cómoda según tu altura.","Ponte de pie con los pies separados a la altura de los hombros sobre la plataforma, con los dedos de los pies ligeramente apuntando hacia fuera.","Sujétate de las asas o barras para mayor estabilidad.","Baja el cuerpo doblando las rodillas y las caderas, manteniendo la espalda recta y el pecho elevado.","Continúa bajando hasta que los muslos queden paralelos al suelo o un poco por debajo.","Haz una pausa por un momento, luego empuja con los talones para subir el cuerpo de nuevo a la posición inicial.","Repite el número de repeticiones deseado."]},"0757":{"n":"smith incline bench press","g":"0757-5v7KYld.gif","es":["Ajusta el banco a una inclinación de 30-45 grados.","Siéntate en el banco con la espalda plana contra la almohadilla y los pies firmemente apoyados en el suelo.","Agarra la barra con un agarre pronado un poco más ancho que la separación de los hombros.","Suelta la barra y bájala lentamente hacia la parte alta del pecho, manteniendo los codos ligeramente pegados al cuerpo.","Haz una pausa por un momento en la posición baja, luego empuja la barra de vuelta a la posición inicial, extendiendo los brazos por completo.","Repite el número de repeticiones deseado."]},"0770":{"n":"smith squat","g":"0770-jFtipLl.gif","es":["Configura la máquina Smith con la barra a una altura adecuada para tu sentadilla.","Ponte de pie con los pies separados a la altura de los hombros, con los dedos de los pies ligeramente hacia afuera.","Colócate debajo de la barra, apoyándola en la parte alta de los trapecios y los hombros.","Agarra la barra con un agarre amplio, un poco más ancho que la separación de los hombros.","Activa el core y suelta la barra del soporte, dando un paso atrás para alejarte del soporte.","Manteniendo el pecho elevado y la espalda recta, inicia la sentadilla doblando las caderas y las rodillas.","Baja el cuerpo hasta que los muslos queden paralelos al suelo o un poco por debajo.","Haz una pausa por un momento en la posición baja, luego empuja con los talones para volver a la posición inicial.","Repite el número de repeticiones deseado."]},"0773":{"n":"smith standing leg calf raise","g":"0773-6MaEjVA.gif","es":["Ajusta la barra de la máquina Smith a una altura que te permita estar de pie con los pies planos sobre el suelo y los hombros debajo de la barra.","Colócate debajo de la barra con los pies separados a la altura de los hombros y los dedos de los pies apuntando hacia delante.","Coloca las manos sobre la barra para mayor estabilidad.","Activa las pantorrillas y levanta lentamente los talones del suelo, elevando el cuerpo sobre la punta de los pies.","Haz una pausa breve en la parte alta y luego baja lentamente los talones de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0798":{"n":"stationary bike walk","g":"0798-a8VDgLw.gif","es":["Ajusta la altura y la posición del asiento en la bicicleta estática para asegurar una alineación correcta.","Coloca los pies sobre los pedales y sujétalos con las correas si están disponibles.","Comienza a pedalear a un ritmo cómodo, manteniendo la espalda recta y el core activado.","Mantén un ritmo constante y aumenta el nivel de resistencia si lo deseas.","Continúa pedaleando durante la duración deseada de tu entrenamiento cardiovascular.","Enfría reduciendo gradualmente tu ritmo y el nivel de resistencia.","Estira los músculos de las piernas después del entrenamiento para prevenir la rigidez y favorecer la recuperación."]},"0818":{"n":"twin handle parallel grip lat pulldown","g":"0818-rkg41Fb.gif","es":["Ajusta la altura del asiento y colócate de frente a la máquina de cable.","Agarra las asas con un agarre prono, con las manos separadas a la altura de los hombros.","Siéntate y coloca los muslos debajo de las almohadillas para muslos, manteniendo los pies planos sobre el suelo.","Inclínate ligeramente hacia atrás y mantén el pecho elevado, conservando una columna neutral.","Tira de las asas hacia la parte superior del pecho, apretando los omóplatos entre sí.","Haz una pausa por un momento en la parte inferior del movimiento, sintiendo la contracción en los dorsales.","Suelta lentamente las asas y vuelve a la posición inicial.","Repite el número de repeticiones deseado."]},"0861":{"n":"cable seated row","g":"0861-fUBheHs.gif","es":["Siéntate en la máquina de remo con cable con los pies planos sobre los apoyapiés y las rodillas ligeramente flexionadas.","Sujeta las agarraderas con un agarre prono, manteniendo la espalda recta y los hombros relajados.","Jala las agarraderas hacia el cuerpo, apretando los omóplatos entre sí.","Haz una pausa por un momento en el punto máximo del movimiento, luego suelta lentamente las agarraderas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0868":{"n":"cable curl","g":"0868-G08RZcQ.gif","es":["Ponte de pie frente a la máquina de cable con los pies separados a la altura de los hombros.","Sujeta el accesorio del cable con agarre supino, palmas hacia arriba.","Mantén los codos cerca de los costados y los brazos superiores quietos.","Exhala y flexiona el accesorio del cable hacia los hombros, contrayendo los bíceps.","Haz una pausa breve en la parte más alta del movimiento, contrayendo los bíceps.","Inhala y baja lentamente el accesorio del cable de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"0872":{"n":"reverse crunch","g":"0872-nCU1Ekp.gif","es":["Túmbate boca arriba con los brazos extendidos a los lados del cuerpo.","Flexiona las rodillas y levanta los pies del suelo, llevando los muslos perpendiculares al suelo.","Contrae el abdomen y eleva las caderas del suelo, llevando las rodillas hacia el pecho.","Haz una pausa por un momento en la parte superior, luego baja lentamente las caderas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"1299":{"n":"lever incline chest press","g":"1299-jHAnWmT.gif","es":["Ajusta el asiento y el respaldo de la máquina de palanca a una posición cómoda.","Siéntate en la máquina con la espalda apoyada en el respaldo y los pies planos en el suelo.","Sujeta las asas con un agarre prono y coloca las manos un poco más separadas que la altura de los hombros.","Empuja las asas hacia adelante y alejándolas del cuerpo hasta que los brazos queden completamente extendidos.","Haz una pausa breve, luego flexiona lentamente los codos y baja las asas de vuelta hacia el pecho.","Repite el número de repeticiones deseado."]},"1350":{"n":"lever seated row","g":"1350-7I6LNUG.gif","es":["Ajusta la altura del asiento y los apoyapiés a una posición cómoda.","Siéntate en la máquina con el pecho apoyado en la almohadilla y los pies sobre los apoyapiés.","Agarra las asas con un agarre prono, con las manos separadas a la altura de los hombros.","Mantén la espalda recta y el core activado.","Jala las agarraderas hacia el cuerpo, apretando los omóplatos entre sí.","Haz una pausa breve en la parte alta del movimiento.","Suelta lentamente las asas y vuelve a la posición inicial.","Repite el número de repeticiones deseado."]},"1391":{"n":"sled calf press on leg press","g":"1391-ykHcWme.gif","es":["Ajusta el asiento de la máquina de prensa de piernas de modo que las rodillas queden ligeramente flexionadas cuando los pies estén sobre el trineo.","Coloca los pies separados a la altura de los hombros sobre el trineo, con los dedos de los pies apuntando hacia delante.","Suelta las asas de seguridad y empuja el trineo alejándolo de ti extendiendo las rodillas y los tobillos.","Haz una pausa por un momento en la parte alta del movimiento, luego baja lentamente el trineo doblando las rodillas y los tobillos.","Repite el número de repeticiones deseado."]},"1409":{"n":"barbell glute bridge","g":"1409-qKBpF7I.gif","es":["Empieza tumbado boca arriba en el suelo con las rodillas flexionadas y los pies planos sobre el suelo.","Coloca una barra sobre las caderas, sujetándola con firmeza con ambas manos.","Activa los glúteos y el core, luego levanta las caderas del suelo hasta que el cuerpo forme una línea recta desde las rodillas hasta los hombros.","Haz una pausa breve en la parte alta, apretando los glúteos.","Baja lentamente las caderas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"1452":{"n":"lever seated crunch","g":"1452-Wgaz7pm.gif","es":["Siéntate en la máquina de palanca con la espalda apoyada en la almohadilla y los pies planos en el suelo.","Sujeta las asas o coloca las manos sobre las almohadillas laterales para mayor apoyo.","Activa el abdomen e inclínate lentamente hacia atrás, dejando que la almohadilla se mueva contigo.","Cuando la parte superior del cuerpo esté en un ángulo de 45 grados, contrae el abdomen y haz un crunch hacia adelante, llevando el pecho hacia las rodillas.","Haz una pausa breve en lo alto, luego suelta lentamente y vuelve a la posición inicial.","Repite el número de repeticiones deseado."]},"1459":{"n":"dumbbell romanian deadlift","g":"1459-rR0LJzx.gif","es":["Ponte de pie con los pies separados a la altura de los hombros, sujetando una mancuerna en cada mano con un agarre prono.","Manteniendo la espalda recta y el core activado, inclínate desde las caderas y baja las mancuernas hacia el suelo, permitiendo que las rodillas se flexionen ligeramente.","Baja las mancuernas hasta sentir un estiramiento en los isquiotibiales, luego empuja con los talones y activa los glúteos para volver a la posición inicial.","Repite el número de repeticiones deseado."]},"1463":{"n":"sled 45° leg press (side pov)","g":"1463-2Qh2J1e.gif","es":["Ajusta el asiento de la máquina de trineo de modo que las rodillas queden en un ángulo de 90 grados cuando los pies estén sobre la placa.","Siéntate en la máquina de trineo con la espalda plana contra el respaldo y los pies separados a la altura de los hombros sobre la placa.","Sujeta las asas a los lados del asiento para mayor estabilidad.","Empuja contra la placa para extender las piernas, estirándolas por completo.","Haz una pausa por un momento en la posición alta, luego dobla lentamente las rodillas para bajar la placa de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"1489":{"n":"sissy squat","g":"1489-xdYPUtE.gif","es":["Ponte de pie con los pies separados a la altura de los hombros y los dedos de los pies ligeramente hacia afuera.","Sujétate de un objeto estable para mantener el equilibrio si es necesario.","Baja lentamente el cuerpo doblando las rodillas e inclinándote hacia atrás, manteniendo el torso erguido.","Continúa bajando hasta que los muslos queden paralelos al suelo o tan lejos como puedas llegar cómodamente.","Haz una pausa breve y luego empuja con los talones para volver a la posición inicial.","Repite el número de repeticiones deseado."]},"1623":{"n":"dumbbell palms in incline bench press","g":"1623-8eqjhOl.gif","es":["Coloca un banco inclinado a un ángulo de 45 grados.","Siéntate en el banco con la espalda apoyada en el respaldo y los pies planos en el suelo.","Sujeta una mancuerna en cada mano con agarre prono, con las palmas hacia adentro.","Extiende los brazos rectos hacia arriba, por encima del pecho, manteniendo una ligera flexión en los codos.","Baja las mancuernas lentamente hacia los hombros, manteniendo los codos cerca del cuerpo.","Haz una pausa por un momento en la posición más baja y luego presiona las mancuernas de vuelta hacia arriba, hasta la posición inicial.","Repite el número de repeticiones deseado."]},"1723":{"n":"cable one arm tricep pushdown","g":"1723-qRZ5S1N.gif","es":["Ponte de pie frente a una máquina de cable con un accesorio de barra recta a la altura del pecho.","Sujeta la barra con un agarre prono y retrocede un paso para crear tensión en el cable.","Coloca los pies separados a la altura de los hombros y flexiona ligeramente las rodillas.","Mantén la espalda recta y el core activado durante todo el ejercicio.","Comienza con el brazo completamente extendido y perpendicular al suelo.","Manteniendo la parte superior del brazo inmóvil, exhala y empuja la barra hacia abajo hasta que el brazo quede completamente extendido.","Haz una pausa por un momento, luego inhala y regresa lentamente a la posición inicial.","Repite el número de repeticiones deseado, luego cambia de brazo."]},"1760":{"n":"dumbbell goblet squat","g":"1760-yn8yg1r.gif","es":["Ponte de pie con los pies separados a la altura de los hombros, sosteniendo una mancuerna verticalmente contra el pecho con ambas manos.","Manteniendo el pecho erguido y el core activado, baja el cuerpo a una posición de sentadilla empujando las caderas hacia atrás y flexionando las rodillas.","Continúa bajando hasta que los muslos queden paralelos al suelo, o tan abajo como puedas hacerlo cómodamente.","Haz una pausa por un momento en la parte inferior, luego empuja con los talones para regresar a la posición inicial.","Repite el número de repeticiones deseado."]},"2135":{"n":"weighted front plank","g":"2135-VBAWRPG.gif","es":["Comienza tumbándote boca abajo en el suelo.","Coloca los antebrazos en el suelo, con los codos justo debajo de los hombros.","Extiende las piernas rectas hacia atrás, con la punta de los pies en el suelo.","Activa el core y levanta el cuerpo del suelo, equilibrándote sobre los antebrazos y la punta de los pies.","Mantén el cuerpo en línea recta desde la cabeza hasta los talones.","Mantén esta posición durante el tiempo deseado.","Baja el cuerpo de nuevo a la posición inicial.","Repite el número de repeticiones deseado."]},"2141":{"n":"walk elliptical cross trainer","g":"2141-rjtuP6X.gif","es":["Ajusta el nivel de resistencia y la inclinación de la máquina elíptica a los valores deseados.","Sube a los pedales de la máquina y agarra las asas con suavidad.","Comienza empujando hacia abajo con los pies y tirando de las asas hacia tu cuerpo.","Continúa con este movimiento, alternando entre empujar y tirar, para simular un movimiento de caminar o correr.","Mantén un ritmo constante y conserva el core activado durante todo el ejercicio.","Continúa durante la duración deseada de tu entrenamiento cardiovascular.","Disminuye gradualmente la intensidad y la velocidad de la máquina antes de bajarte."]},"2286":{"n":"lever hip extension v. 2","g":"2286-OPqShYN.gif","es":["Ajusta la máquina a tu cuerpo y siéntate en ella con la espalda apoyada en el respaldo.","Coloca los pies en los apoyapiés y sujeta las asas para mayor estabilidad.","Activa los glúteos y los isquiotibiales, luego empuja contra los apoyapiés para extender las caderas y levantar las piernas hacia atrás.","Haz una pausa por un momento en la parte superior, luego baja lentamente las piernas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"2335":{"n":"lever seated calf press","g":"2335-Ie9UGty.gif","es":["Ajusta el asiento de la máquina de modo que los hombros queden alineados con la almohadilla de la palanca.","Coloca los dedos de los pies en la parte inferior de la plataforma y posiciona las rodillas debajo de la almohadilla de la palanca.","Sujeta las asas a los lados del asiento para mayor estabilidad.","Presiona la almohadilla de la palanca hacia abajo extendiendo los tobillos, elevando los talones tan alto como sea posible.","Haz una pausa breve en la parte alta del movimiento, luego baja lentamente los talones de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"2963":{"n":"captains chair straight leg raise","g":"2963-weoDEpH.gif","es":["Siéntate en la silla romana con la espalda apoyada en el respaldo y los antebrazos apoyados en las almohadillas.","Mantén la parte superior del cuerpo estable y la espalda recta.","Activa el abdomen y levanta las piernas frente a ti, manteniéndolas rectas.","Continúa levantando hasta que las piernas estén paralelas al suelo o tan alto como puedas llegar cómodamente.","Haz una pausa por un momento en la parte superior, luego baja lentamente las piernas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"3013":{"n":"low glute bridge on floor","g":"3013-u0cNiij.gif","es":["Túmbate sobre tu espalda con las rodillas flexionadas y los pies apoyados en el suelo.","Coloca los brazos a los lados del cuerpo, con las palmas hacia abajo.","Activa los glúteos y el core, y luego eleva las caderas del suelo hasta que tu cuerpo forme una línea recta desde las rodillas hasta los hombros.","Haz una pausa breve en la parte alta, apretando los glúteos.","Baja lentamente las caderas de vuelta a la posición inicial.","Repite el número de repeticiones deseado."]},"3563":{"n":"cable one arm pulldown","g":"3563-U5INZY6.gif","es":["Sujeta una agarradera individual a una máquina de cable con polea alta.","Ponte de pie frente a la máquina con los pies separados a la altura de los hombros.","Sujeta la agarradera con un agarre prono y extiende el brazo por completo.","Mantén la espalda recta y el core activado.","Jala la agarradera hacia abajo en dirección al costado, manteniendo el codo cerca del cuerpo.","Haz una pausa por un momento en la parte baja del movimiento, apretando el dorsal.","Suelta lentamente la agarradera de vuelta a la posición inicial.","Repite el número de repeticiones deseado.","Cambia de lado y repite el ejercicio con el otro brazo."]},"3666":{"n":"walking on incline treadmill","g":"3666-rjiM4L3.gif","es":["Ajusta el nivel de inclinación de la cinta de correr a la intensidad deseada.","Ponte de pie sobre la cinta de correr con los pies separados a la altura de los hombros.","Comienza a caminar a un ritmo cómodo, asegurándote de mantener una forma correcta.","Activa los músculos del core y mantén la espalda recta durante todo el ejercicio.","Continúa caminando en la cinta inclinada durante la duración deseada de tu entrenamiento cardiovascular.","Disminuye gradualmente la inclinación y la velocidad de la cinta para enfriar antes de detenerte."]}};
+function mediaFor(mainName, name){
+  const hit = MEDIA_MAP[mainName + '|' + name] || MEDIA_MAP[name];
+  if(!hit) return null;
+  const lib = MEDIA_LIB[hit[0]];
+  return lib ? Object.assign({id:hit[0], approx:!!hit[1]}, lib) : null;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function demoHTML(m){
+  if(!m) return '<div class="demo-none">Sem demonstração no banco de exercícios para esta variação.</div>';
+  const img = SHOW_GIFS ? `<img class="demo-img" alt="${esc(m.n)}" loading="lazy" decoding="async" data-src="${GIF_BASE + m.g}">
+    <div class="demo-cap">${esc(m.n)} · © Gym visual — <a href="https://gymvisual.com/" target="_blank" rel="noopener">gymvisual.com</a></div>` : '';
+  return `${img}
+    ${m.approx ? `<div class="demo-approx">≈ Demonstração aproximada (o banco não tem esta variação exata).</div>` : ''}
+    <details><summary>Passo a passo (em espanhol)</summary><ol>${m.es.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol></details>`;
+}
+function loadDemoImg(card){
+  const img = card.querySelector('.demo-img[data-src]');
+  if(img && !img.getAttribute('src')){
+    img.addEventListener('error', () => {
+      const cap = img.nextElementSibling;
+      img.remove();
+      if(cap) cap.insertAdjacentText('afterbegin', 'Imagem não carregou (sem rede ou bloqueada). ');
+    }, {once:true});
+    img.src = img.dataset.src;
+  }
+}
+
+// ---------- Armazenamento local (fonte da verdade da tela) ----------
+const LS = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} },
+  keys(){ try{ return Object.keys(localStorage); }catch(e){ return []; } }
+};
+function stamp(id){ LS.set('ts_' + id, new Date().toISOString()); }
+function setNote(id, text){
+  if(text.trim() === '') LS.del('note_' + id); else LS.set('note_' + id, text);
+  stamp(id); Sync.queueState(id);
+}
+function setVariant(id, vi){
+  LS.set('variant_' + id, String(vi));
+  stamp(id); Sync.queueState(id);
+}
+function setDone(day, id, on){
+  if(on) LS.set('done_' + day + '_' + id, '1'); else LS.del('done_' + day + '_' + id);
+  Sync.queueDone(day, id, on);
+}
+
+// ---------- Sincronização opcional com Supabase ----------
+// A configuração (URL + chave pública) fica só neste aparelho. A segurança vem do RLS + login, não do segredo da chave.
+const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';
+const Sync = {
+  client:null, user:null, timer:null, busy:false,
+  cfg(){ try{ return JSON.parse(LS.get('sb_cfg') || 'null'); }catch(e){ return null; } },
+  queue(){ try{ return JSON.parse(LS.get('sb_queue') || '[]'); }catch(e){ return []; } },
+  saveQueue(q){ LS.set('sb_queue', JSON.stringify(q)); },
+  enqueue(op){
+    const q = this.queue().filter(o => o.k !== op.k);
+    q.push(op); this.saveQueue(q); this.schedule();
+  },
+  queueState(id){ this.enqueue({k:'s:' + id, t:'state', id}); },
+  queueDone(day, id, on){ this.enqueue({k:'d:' + day + ':' + id, t:'done', day, id, on}); },
+  schedule(){ if(!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 1200); },
+  setDot(state){ const d = document.getElementById('sync-dot'); if(d) d.className = 'sync-dot' + (state ? ' ' + state : ''); },
+  msg(t){ const m = document.getElementById('sync-msg'); if(m) m.textContent = t; },
+  loadLib(){
+    if(window.supabase && window.supabase.createClient) return Promise.resolve();
+    return new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = SUPABASE_JS; s.onload = ok; s.onerror = () => fail(new Error('não consegui carregar a biblioteca do Supabase'));
+      document.head.appendChild(s);
+    });
+  },
+  async connect(cfg){
+    await this.loadLib();
+    this.client = window.supabase.createClient(cfg.url, cfg.key, {auth:{persistSession:true, autoRefreshToken:true, storageKey:'sb_auth'}});
+    const { data } = await this.client.auth.getSession();
+    this.user = data && data.session ? data.session.user : null;
+  },
+  async init(){
+    const cfg = this.cfg();
+    if(!cfg){ this.setDot(''); return; }
+    try{
+      await this.connect(cfg);
+      if(this.user){ await this.pull(); } else { this.setDot('err'); }
+    }catch(e){ this.setDot('err'); this.msg('Erro: ' + e.message); }
+    window.addEventListener('online', () => this.flush());
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && this.user) this.pull(); });
+  },
+  async signIn(url, key, email, pass){
+    url = url.trim().replace(/\/+$/, ''); key = key.trim();
+    if(!/^https:\/\/[^/]+$/.test(url)) throw new Error('URL inválida (use https://xxxx.supabase.co)');
+    if(/service_role|sb_secret_/.test(key) || /"role":"service_role"/.test(atobSafe(key.split('.')[1] || ''))) throw new Error('Essa é a chave secreta (service_role). Use a chave pública anon/publishable.');
+    await this.connect({url, key});
+    const { data, error } = await this.client.auth.signInWithPassword({email: email.trim(), password: pass});
+    if(error) throw error;
+    LS.set('sb_cfg', JSON.stringify({url, key}));
+    this.user = data.user;
+    await this.pull();
+  },
+  async signOut(){
+    if(this.client) await this.client.auth.signOut();
+    this.user = null; this.client = null;
+    LS.del('sb_cfg'); LS.del('sb_auth'); this.setDot('');
+  },
+  async flush(){
+    if(!this.user || this.busy) return;
+    const q = this.queue();
+    if(!q.length){ this.setDot('ok'); return; }
+    this.busy = true; this.setDot('busy');
+    const left = [];
+    for(const op of q){
+      try{
+        let res;
+        if(op.t === 'state'){
+          const vi = parseInt(LS.get('variant_' + op.id) || '0', 10);
+          res = await this.client.from('exercise_state').upsert({
+            exercise_id: op.id, note: LS.get('note_' + op.id), variant: isNaN(vi) ? 0 : vi,
+            updated_at: LS.get('ts_' + op.id) || new Date().toISOString()
+          });
+        } else if(op.on){
+          res = await this.client.from('done_log').upsert({day: op.day, exercise_id: op.id}, {ignoreDuplicates:true});
+        } else {
+          res = await this.client.from('done_log').delete().eq('day', op.day).eq('exercise_id', op.id);
+        }
+        if(res.error) throw res.error;
+      }catch(e){ left.push(op); this.msg('Erro ao enviar: ' + (e.message || e)); }
+    }
+    // mantém o que chegou enquanto enviávamos
+    const sent = new Set(q.map(o => o.k + JSON.stringify(o)));
+    const now = this.queue().filter(o => !sent.has(o.k + JSON.stringify(o)));
+    this.saveQueue(left.filter(o => !now.some(n => n.k === o.k)).concat(now));
+    this.busy = false;
+    this.setDot(left.length ? 'err' : 'ok');
+    if(!left.length) this.msg('Sincronizado às ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}) + '.');
+  },
+  async pull(){
+    if(!this.user) return;
+    await this.flush();
+    this.setDot('busy');
+    let changed = false;
+    const st = await this.client.from('exercise_state').select('exercise_id,note,variant,updated_at');
+    if(st.error){ this.setDot('err'); this.msg('Erro ao baixar: ' + st.error.message); return; }
+    const remoteIds = new Set();
+    for(const r of st.data){
+      remoteIds.add(r.exercise_id);
+      const localTs = LS.get('ts_' + r.exercise_id);
+      if(!localTs || new Date(r.updated_at) > new Date(localTs)){
+        if(r.note) LS.set('note_' + r.exercise_id, r.note); else LS.del('note_' + r.exercise_id);
+        LS.set('variant_' + r.exercise_id, String(r.variant || 0));
+        LS.set('ts_' + r.exercise_id, r.updated_at);
+        changed = true;
+      }
+    }
+    // dados locais que o banco ainda não tem (ex.: anotações de antes da sincronização)
+    const localIds = new Set();
+    LS.keys().forEach(k => { const m = k.match(/^(?:note|variant)_(.+)$/); if(m) localIds.add(m[1]); });
+    localIds.forEach(id => { if(!remoteIds.has(id)) this.queueState(id); });
+
+    const since = new Date(Date.now() - 30*864e5);
+    const sinceKey = since.toISOString().slice(0,10);
+    const dn = await this.client.from('done_log').select('day,exercise_id').gte('day', sinceKey);
+    if(dn.error){ this.setDot('err'); this.msg('Erro ao baixar: ' + dn.error.message); return; }
+    const remoteDone = new Set();
+    for(const r of dn.data){
+      const k = 'done_' + r.day + '_' + r.exercise_id;
+      remoteDone.add(k);
+      if(LS.get(k) !== '1'){ LS.set(k, '1'); changed = true; }
+    }
+    LS.keys().forEach(k => {
+      const m = k.match(/^done_(\d{4}-\d{2}-\d{2})_(.+)$/);
+      if(m && m[1] >= sinceKey && !remoteDone.has(k) && !this.queue().some(o => o.k === 'd:' + m[1] + ':' + m[2])) this.queueDone(m[1], m[2], true);
+    });
+    await this.flush();
+    if(changed && !(document.activeElement && document.activeElement.classList.contains('note-field'))) renderContent();
+  }
+};
+function atobSafe(s){ try{ return atob(s.replace(/-/g,'+').replace(/_/g,'/')); }catch(e){ return ''; } }
+
+// ---------- Estado ----------
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function todayScheduleIndex(){
+  const jsDay = new Date().getDay(); // 0=domingo
+  return (jsDay + 6) % 7; // 0=segunda ... 6=domingo
+}
+let selectedIndex = todayScheduleIndex();
+let activeProgram = LS.get('activeProgram') || 'full3x';
+if(!PROGRAMS[activeProgram]) activeProgram = 'full3x';
+
+// ---------- Render ----------
+const programRow = document.getElementById('program-row');
+const dayRow = document.getElementById('day-row');
+const content = document.getElementById('content');
+const todayLabel = document.getElementById('today-label');
+
+const WEEKDAY_FULL = ['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado','domingo'];
+const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+(function renderDateLabel(){
+  const d = new Date();
+  const idx = todayScheduleIndex();
+  todayLabel.textContent = 'Hoje é ' + WEEKDAY_FULL[idx] + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()];
+})();
+
+function renderProgramRow(){
+  programRow.innerHTML = '';
+  Object.keys(PROGRAMS).forEach(key => {
+    const tab = document.createElement('div');
+    tab.className = 'program-tab' + (key === activeProgram ? ' active' : '');
+    tab.textContent = PROGRAMS[key].label;
+    tab.addEventListener('click', () => {
+      if(activeProgram === key) return;
+      activeProgram = key;
+      LS.set('activeProgram', key);
+      renderProgramRow();
+      renderDayRow();
+      renderContent();
+      renderInfoModal();
+    });
+    programRow.appendChild(tab);
+  });
+}
+
+function renderDayRow(){
+  dayRow.innerHTML = '';
+  PROGRAMS[activeProgram].schedule.forEach((d, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'day-chip' + (i === selectedIndex ? ' active' : '');
+    chip.innerHTML = '<div class="lbl">'+d.short+'</div><div class="dot"></div>';
+    chip.addEventListener('click', () => { selectedIndex = i; renderDayRow(); renderContent(); });
+    dayRow.appendChild(chip);
+  });
+}
+
+function exerciseId(workoutKey, i){ return activeProgram + '_' + workoutKey + '_' + i; }
+
+function truncateLabel(str, n){
+  return str.length > n ? str.slice(0, n - 1).trim() + '…' : str;
+}
+
+function renderContent(){
+  const day = PROGRAMS[activeProgram].schedule[selectedIndex];
+  content.innerHTML = '';
+
+  if(day.simple){
+    const card = document.createElement('div');
+    card.className = 'workout-head';
+    card.innerHTML = `
+      <h1>${day.title}</h1>
+      <div class="rest-card">
+        <span class="rk">${day.label}</span>
+        <p>${day.note}</p>
+      </div>`;
+    content.appendChild(card);
+    return;
+  }
+
+  const w = PROGRAMS[activeProgram].workouts[day.workout];
+  const head = document.createElement('div');
+  head.className = 'workout-head';
+  head.innerHTML = `
+    <h1>${w.name}</h1>
+    ${w.tags ? `<div class="tag-row">${w.tags.map(t=>'<span class="tag">'+t+'</span>').join('')}</div>` : ''}
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-label" id="progress-label"></div>
+    </div>`;
+  content.appendChild(head);
+
+  const list = document.createElement('div');
+  list.className = 'ex-list';
+
+  w.exercises.forEach((e, i) => {
+    const id = exerciseId(day.workout, i);
+    const doneKey = 'done_' + todayKey() + '_' + id;
+    const noteKey = 'note_' + id;
+    const variantKey = 'variant_' + id;
+    const isDone = LS.get(doneKey) === '1';
+    const savedNote = LS.get(noteKey) || '';
+
+    const variants = [e.name, ...(e.subs || [])];
+    let selVi = parseInt(LS.get(variantKey) || '0', 10);
+    if(isNaN(selVi) || selVi < 0 || selVi >= variants.length) selVi = 0;
+    const currentName = variants[selVi];
+
+    const card = document.createElement('div');
+    card.className = 'ex-card' + (isDone ? ' done' : '');
+
+    const code = e.group ? (GROUP_CODE[e.group] || e.group.slice(0,2).toUpperCase()) : null;
+    const effortText = e.effortLabel ? e.effortLabel : ('RIR ' + e.rir);
+
+    let detailRows = '';
+    if(e.rest){ detailRows += `<div class="detail-row"><b>Descanso:</b> ${e.rest}</div>`; }
+    detailRows += `<div class="detail-row">${e.obs}</div>`;
+
+    card.innerHTML = `
+      <div class="ex-main">
+        <div class="ex-check ${isDone?'checked':''}" data-role="check">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="ex-info">
+          ${code ? `<div class="ex-top"><span class="ex-badge">${code}</span></div>` : ''}
+          <div class="ex-name" data-role="name">${currentName}</div>
+          <div class="ex-sub"><span>${e.sets} × ${e.reps}</span><span>${effortText}</span></div>
+          <div class="variant-row" data-role="variants">
+            <span class="variant-label">Trocar:</span>
+            ${variants.map((v,vi)=>`<button type="button" class="variant-chip ${vi===selVi?'active':''}" data-vi="${vi}">${truncateLabel(v, 16)}</button>`).join('')}
+          </div>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="ex-detail">
+        ${detailRows}
+        <div class="demo" data-role="demo">${demoHTML(mediaFor(e.name, currentName))}</div>
+        <div class="note-label">Carga / nota</div>
+        <input class="note-field" type="text" placeholder="Ex: 18/09 – 22kg × 8" value="${savedNote.replace(/"/g,'&quot;')}" data-role="note">
+      </div>`;
+
+    card.querySelector('[data-role="check"]').addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const nowDone = LS.get(doneKey) === '1';
+      setDone(todayKey(), id, !nowDone);
+      card.classList.toggle('done', !nowDone);
+      card.querySelector('[data-role="check"]').classList.toggle('checked', !nowDone);
+      updateProgress(w, day.workout);
+    });
+
+    card.querySelector('.ex-main').addEventListener('click', () => {
+      card.classList.toggle('open');
+      if(card.classList.contains('open')) loadDemoImg(card);
+    });
+
+    const variantRow = card.querySelector('[data-role="variants"]');
+    variantRow.addEventListener('click', (ev) => ev.stopPropagation());
+    variantRow.querySelectorAll('.variant-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const vi = parseInt(chip.dataset.vi, 10);
+        setVariant(id, vi);
+        const newName = variants[vi];
+        card.querySelector('[data-role="name"]').textContent = newName;
+        variantRow.querySelectorAll('.variant-chip').forEach(c => c.classList.toggle('active', c === chip));
+        card.querySelector('[data-role="demo"]').innerHTML = demoHTML(mediaFor(e.name, newName));
+        if(card.classList.contains('open')) loadDemoImg(card);
+      });
+    });
+
+    const noteInput = card.querySelector('[data-role="note"]');
+    noteInput.addEventListener('click', (ev) => ev.stopPropagation());
+    noteInput.addEventListener('input', () => {
+      setNote(id, noteInput.value);
+    });
+
+    list.appendChild(card);
+  });
+
+  content.appendChild(list);
+  updateProgress(w, day.workout);
+}
+
+function updateProgress(w, workoutKey){
+  const total = w.exercises.length;
+  let done = 0;
+  w.exercises.forEach((e,i) => {
+    if(LS.get('done_' + todayKey() + '_' + exerciseId(workoutKey,i)) === '1') done++;
+  });
+  const fill = document.getElementById('progress-fill');
+  const label = document.getElementById('progress-label');
+  if(fill){ fill.style.width = (total? (done/total*100) : 0) + '%'; }
+  if(label){ label.textContent = done + '/' + total + ' concluídos'; }
+}
+
+// ---------- Modal ----------
+const overlay = document.getElementById('overlay');
+document.getElementById('info-btn').addEventListener('click', () => overlay.classList.add('show'));
+document.getElementById('close-btn').addEventListener('click', () => overlay.classList.remove('show'));
+overlay.addEventListener('click', (e) => { if(e.target === overlay) overlay.classList.remove('show'); });
+
+function renderInfoModal(){
+  const p = PROGRAMS[activeProgram];
+  const rulesSection = document.getElementById('rules-section');
+  const swapsSection = document.getElementById('swaps-section');
+  const refsSection = document.getElementById('refs-section');
+
+  if(p.rules && p.rules.length){
+    rulesSection.style.display = '';
+    document.getElementById('rules-list').innerHTML = p.rules.map(r => '<div class="rule-item">'+r+'</div>').join('');
+  } else { rulesSection.style.display = 'none'; }
+
+  if(p.swaps && p.swaps.length){
+    swapsSection.style.display = '';
+    document.getElementById('swaps-list').innerHTML = p.swaps.map(s => `
+      <div class="swap-item">
+        <div class="from">${s.from}</div>
+        <div class="to">${s.to}</div>
+        <div class="why">${s.why}</div>
+      </div>`).join('');
+  } else { swapsSection.style.display = 'none'; }
+
+  if(p.refs && p.refs.length){
+    refsSection.style.display = '';
+    document.getElementById('refs-list').innerHTML = p.refs.map(r => `
+      <div class="ref-item"><b style="color:var(--text)">${r.tema}:</b> ${r.aplicacao} <a href="${r.url}" target="_blank" rel="noopener">fonte</a></div>`).join('');
+  } else { refsSection.style.display = 'none'; }
+}
+
+// ---------- Init ----------
+renderProgramRow();
+renderDayRow();
+renderContent();
+renderInfoModal();
+
+const syncOverlay = document.getElementById('sync-overlay');
+function renderSyncSheet(){
+  const cfg = Sync.cfg();
+  document.getElementById('sync-form').style.display = Sync.user ? 'none' : '';
+  document.getElementById('sync-logged').style.display = Sync.user ? '' : 'none';
+  if(cfg){ document.getElementById('sb-url').value = cfg.url; document.getElementById('sb-key').value = cfg.key; }
+  if(Sync.user) Sync.msg('Conectado como ' + Sync.user.email + '. ' + (Sync.queue().length ? Sync.queue().length + ' alteração(ões) pendente(s).' : ''));
+}
+document.getElementById('sync-btn').addEventListener('click', () => { renderSyncSheet(); syncOverlay.classList.add('show'); });
+document.getElementById('sync-close').addEventListener('click', () => syncOverlay.classList.remove('show'));
+syncOverlay.addEventListener('click', (e) => { if(e.target === syncOverlay) syncOverlay.classList.remove('show'); });
+document.getElementById('sb-login').addEventListener('click', async () => {
+  Sync.msg('Entrando…');
+  try{
+    await Sync.signIn(document.getElementById('sb-url').value, document.getElementById('sb-key').value,
+                      document.getElementById('sb-email').value, document.getElementById('sb-pass').value);
+    document.getElementById('sb-pass').value = '';
+    renderSyncSheet();
+  }catch(e){ Sync.setDot('err'); Sync.msg('Não entrou: ' + (e.message || e)); }
+});
+document.getElementById('sb-now').addEventListener('click', async () => { Sync.msg('Sincronizando…'); await Sync.pull(); renderSyncSheet(); });
+document.getElementById('sb-logout').addEventListener('click', async () => { await Sync.signOut(); Sync.msg('Desconectado. Os dados continuam salvos neste aparelho.'); renderSyncSheet(); });
+Sync.init();
+</script>
+</body>
+</html>
