@@ -568,6 +568,24 @@
   .today-panel .lbl .link-btn{padding:0;font-size:12px;}
   .strava-today .act{border-color:rgba(252,82,0,.45);}
   .strava-today .act .t b{color:#fc5200;}
+  /* ---------- Histórico (tendência por semana / mês) ---------- */
+  .seg{display:flex;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:3px;margin:0 0 14px;}
+  .seg button{flex:1;background:none;border:none;border-radius:999px;padding:7px 10px;font:600 13px var(--font-body);color:var(--text-dim);cursor:pointer;}
+  .seg button.on{background:var(--accent-dim);color:var(--accent);}
+  .seg.small{display:inline-flex;margin:0 0 12px;}
+  .seg.small button{flex:none;padding:5px 12px;font-size:12px;}
+  .hist-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text-dim);margin:2px 0 4px;}
+  .hist-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .hist-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+  .hist-legend b{color:var(--text);font-weight:600;}
+  .chart-box .bar-hl{fill:var(--text);opacity:.06;}
+  .chart-box .cur{opacity:.5;}
+  .hist-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+  .hist-table th{font-weight:500;color:var(--text-faint);text-align:right;padding:4px 3px;border-bottom:1px solid var(--border);}
+  .hist-table th:first-child,.hist-table td:first-child{text-align:left;}
+  .hist-table td{color:var(--text);text-align:right;padding:5px 3px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .hist-details{margin-top:16px;font-size:13px;color:var(--text-dim);}
+  .hist-details summary{color:var(--accent);cursor:pointer;font-weight:500;}
 </style>
 </head>
 <body>
@@ -634,12 +652,19 @@
 
 <div class="overlay" id="week-overlay">
   <div class="sheet">
-    <h2>Resumo da semana</h2>
+    <h2>Resumo</h2>
+    <div class="seg" id="wk-tabs" role="tablist"><button type="button" data-v="week" class="on" role="tab">Semana</button><button type="button" data-v="hist" role="tab">Histórico</button></div>
+    <div id="wk-week">
     <div class="wk-nav"><button id="wk-prev" aria-label="Semana anterior">&lsaquo;</button><span class="wk-label" id="wk-label"></span><button id="wk-next" aria-label="Próxima semana">&rsaquo;</button></div>
     <div id="wk-body"></div>
     <h3>Strava</h3>
     <div id="strava-body"></div>
     <div class="sync-msg" id="strava-msg"></div>
+    </div>
+    <div id="wk-hist" hidden>
+    <div class="seg small" id="hist-mode"><button type="button" data-v="week" class="on">Por semana</button><button type="button" data-v="month">Por mês</button></div>
+    <div id="hist-body"></div>
+    </div>
     <button class="close-btn" id="week-close">Fechar</button>
   </div>
 </div>
@@ -1174,7 +1199,7 @@ const Sync = {
     LS.keys().forEach(k => { const m = k.match(/^(?:note|variant)_(.+)$/); if(m) localIds.add(m[1]); });
     localIds.forEach(id => { if(!remoteIds.has(id)) this.queueState(id); });
 
-    const since = new Date(Date.now() - 30*864e5);
+    const since = new Date(Date.now() - 400*864e5); // histórico mensal precisa de ~13 meses
     const sinceKey = since.toISOString().slice(0,10);
     const dn = await this.client.from('done_log').select('day,exercise_id').gte('day', sinceKey);
     if(dn.error){ this.setDot('err'); this.msg('Erro ao baixar: ' + dn.error.message); return; }
@@ -1209,8 +1234,8 @@ const Sync = {
       });
     }
 
-    // check-ins (jiu-jitsu): últimos 120 dias
-    const ckSince = new Date(Date.now() - 120*864e5).toISOString().slice(0,10);
+    // check-ins (jiu-jitsu): últimos ~13 meses (histórico mensal)
+    const ckSince = new Date(Date.now() - 400*864e5).toISOString().slice(0,10);
     const ck = await this.client.from('checkin').select('day,activity').gte('day', ckSince);
     if(ck.error){
       this.msg('Check-ins não sincronizados: rode o checkin.sql no Supabase.');
@@ -1760,10 +1785,10 @@ const Strava = {
     return data;
   },
   async load(){
-    const since = new Date(Date.now() - 120*864e5).toISOString().slice(0,10);
+    const since = new Date(Date.now() - 400*864e5).toISOString().slice(0,10); // histórico mensal: ~13 meses
     const r = await Sync.client.from('strava_activities')
       .select('id,name,sport_type,start_local,day,elapsed_time,moving_time,distance,calories,average_heartrate,max_heartrate,detail_done')
-      .gte('day', since).order('start_local', {ascending:false}).limit(300);
+      .gte('day', since).order('start_local', {ascending:false}).limit(1000);
     if(r.error) throw r.error;
     LS.set('strava_acts', JSON.stringify(r.data));
   },
@@ -1779,7 +1804,7 @@ const Strava = {
     }
     this.msg(parts.join(' '));
     renderStravaToday();
-    if(weekOverlay.classList.contains('show')) renderWeek();
+    if(weekOverlay.classList.contains('show')){ renderWeek(); if(wkTab === 'hist') renderHistory(); }
   },
   async refresh(force){
     if(!Sync.user || this.busy) return;
@@ -1859,15 +1884,10 @@ function weekRange(offset){
   const end = new Date(start); end.setDate(end.getDate() + 6);
   return {start, end, from:dayKeyOf(start), to:dayKeyOf(end)};
 }
-function renderWeek(){
-  const {start, end, from, to} = weekRange(weekOffset);
-  document.getElementById('wk-label').textContent = weekOffset === 0 ? 'Esta semana'
-    : start.getDate() + ' ' + MONTHS[start.getMonth()] + ' a ' + end.getDate() + ' ' + MONTHS[end.getMonth()];
-  document.getElementById('wk-next').disabled = weekOffset >= 0;
-
-  // musculação: séries registradas (log_) quando houver; senão, séries planejadas do que foi marcado como feito
-  const days = new Set(), groups = {}, entries = {};
-  let sets = 0, logged = 0, volume = 0;
+// Musculação por dia: séries registradas (log_) quando houver; senão, séries planejadas do que foi marcado como feito.
+// Devolve {dia: {sets, logged, volume, groups}}. Usado no resumo da semana e no histórico.
+function gymByDay(from, to){
+  const entries = {}, out = {};
   LS.keys().forEach(k => {
     const m = k.match(/^(done|log)_(\d{4}-\d{2}-\d{2})_(([^_]+)_([^_]+)_(\d+))$/);
     if(!m || m[2] < from || m[2] > to) return;
@@ -1880,15 +1900,30 @@ function renderWeek(){
   Object.values(entries).forEach(en => {
     const real = en.log && Array.isArray(en.log.s) ? en.log.s.filter(r => r && (r[0] != null || r[1] != null)) : [];
     let n;
+    const d = () => out[en.day] || (out[en.day] = {sets:0, logged:0, volume:0, groups:{}});
     if(real.length){
-      n = real.length; logged += n;
-      real.forEach(([kg, reps]) => { if(kg != null && reps != null) volume += kg * reps; });
+      n = real.length; d().logged += n;
+      real.forEach(([kg, reps]) => { if(kg != null && reps != null) d().volume += kg * reps; });
     } else if(en.done){
       n = parseInt(en.e.sets, 10) || 0;
     } else return;
-    days.add(en.day);
-    const g = groupOf(en.e);
-    if(g){ groups[g] = (groups[g] || 0) + n; sets += n; }
+    const g = groupOf(en.e), day = d();
+    if(g){ day.groups[g] = (day.groups[g] || 0) + n; day.sets += n; }
+  });
+  return out;
+}
+function renderWeek(){
+  const {start, end, from, to} = weekRange(weekOffset);
+  document.getElementById('wk-label').textContent = weekOffset === 0 ? 'Esta semana'
+    : start.getDate() + ' ' + MONTHS[start.getMonth()] + ' a ' + end.getDate() + ' ' + MONTHS[end.getMonth()];
+  document.getElementById('wk-next').disabled = weekOffset >= 0;
+
+  const gym = gymByDay(from, to);
+  const days = new Set(Object.keys(gym)), groups = {};
+  let sets = 0, logged = 0, volume = 0;
+  Object.values(gym).forEach(d => {
+    sets += d.sets; logged += d.logged; volume += d.volume;
+    Object.entries(d.groups).forEach(([g, n]) => { groups[g] = (groups[g] || 0) + n; });
   });
   const sched = PROGRAMS[activeProgram].schedule;
   const planned = sched.filter(d => d.workout).length;
@@ -1975,7 +2010,174 @@ function renderWeek(){
     sb.querySelector('#st-off').addEventListener('click', () => Strava.disconnect());
   }
 }
-function openWeek(){ renderWeek(); weekOverlay.classList.add('show'); }
+// ---------- Histórico: tendência por semana / por mês ----------
+// Cores validadas para fundo escuro (separação para daltonismo). Musculação fica no verde do app.
+const HIST_COLORS = {gym:'#9dcb35', bjj:'#5b8ee6', run:'#fc5200'};
+const MONTHS_FULL = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+let histMode = 'week', wkTab = 'week';
+function histPeriods(mode){
+  const res = [];
+  if(mode === 'week'){
+    for(let o = -11; o <= 0; o++){
+      const r = weekRange(o);
+      res.push({from:r.from, to:r.to, cur:o === 0, label:fmtDay(r.from),
+        long:o === 0 ? 'Esta semana' : r.start.getDate() + ' ' + MONTHS[r.start.getMonth()] + ' a ' + r.end.getDate() + ' ' + MONTHS[r.end.getMonth()]});
+    }
+  } else {
+    const now = new Date();
+    for(let i = 11; i >= 0; i--){
+      const s = new Date(now.getFullYear(), now.getMonth() - i, 1), e = new Date(s.getFullYear(), s.getMonth() + 1, 0);
+      res.push({from:dayKeyOf(s), to:dayKeyOf(e), cur:i === 0, label:MONTHS[s.getMonth()],
+        long:MONTHS_FULL[s.getMonth()].replace(/^./, c => c.toUpperCase()) + (s.getFullYear() !== now.getFullYear() ? ' ' + s.getFullYear() : '')});
+    }
+  }
+  return res;
+}
+function histData(mode){
+  const ps = histPeriods(mode);
+  const from = ps[0].from, to = ps[ps.length-1].to;
+  const gym = gymByDay(from, to);
+  const bjjDays = LS.keys().map(k => k.match(/^chk_(\d{4}-\d{2}-\d{2})_bjj$/)).filter(m => m && m[1] >= from && m[1] <= to && LS.get(m[0]) === '1').map(m => m[1]);
+  const acts = Strava.acts().filter(a => a.day >= from && a.day <= to);
+  ps.forEach(p => {
+    const inP = d => d >= p.from && d <= p.to;
+    const gDays = Object.keys(gym).filter(inP);
+    p.gym = gDays.length;
+    p.sets = gDays.reduce((s, d) => s + gym[d].sets, 0);
+    p.logged = gDays.reduce((s, d) => s + gym[d].logged, 0);
+    p.volume = gDays.reduce((s, d) => s + gym[d].volume, 0);
+    p.bjj = bjjDays.filter(inP).length;
+    const pa = acts.filter(a => inP(a.day)), runs = pa.filter(a => RUN_TYPES.includes(a.sport_type));
+    p.run = new Set(runs.map(a => a.day)).size;
+    p.runs = runs.length;
+    p.km = runs.reduce((s, a) => s + (a.distance || 0), 0) / 1000;
+    p.acts = pa.length;
+    p.kcalActs = pa.filter(a => a.calories != null).length;
+    p.kcal = pa.reduce((s, a) => s + (a.calories || 0), 0);
+    p.total = p.gym + p.bjj + p.run;
+    p.any = p.total + p.acts > 0;
+  });
+  // começa no primeiro período com dado (mínimo de 4 barras)
+  let first = ps.findIndex(p => p.any);
+  if(first < 0) return [];
+  // o primeiro período com dado costuma ser parcial (começou a usar o app no meio dele): fica fora da média
+  const firstDay = [...Object.keys(gym), ...bjjDays, ...acts.map(a => a.day)].sort()[0];
+  if(firstDay > ps[first].from) ps[first].partialStart = true;
+  return ps.slice(Math.min(first, ps.length - 4));
+}
+// Barras empilhadas (uma escala só). series: [{key, color, name}]. tip(i) devolve o HTML do balão.
+function roundTop(x, y, w, h, r){
+  r = Math.min(r, w/2, h);
+  return `M${x} ${y+h}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h}Z`;
+}
+function barChart(box, ps, series, tip, fmtAxis){
+  const W = Math.max(280, box.clientWidth || 320), H = 160, L = 34, R = 6, T = 12, B = 22;
+  const tot = ps.map(p => series.reduce((s, se) => s + (p[se.key] || 0), 0));
+  let hi = Math.max(...tot, 0);
+  const step = hi ? niceStep(hi, 3) : 1;
+  hi = hi ? Math.ceil(hi / step) * step : 3;
+  const n = ps.length, slot = (W - L - R) / n, bw = Math.min(28, slot * 0.62);
+  const y = v => T + (1 - v / hi) * (H - T - B);
+  let g = '';
+  for(let v = 0; v <= hi + step/2; v += step){
+    g += `<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmtAxis ? fmtAxis(v) : fmtNum(v)}</text>`;
+  }
+  const every = n > 8 && W < 420 ? 2 : 1;
+  ps.forEach((p, i) => {
+    const cx = L + slot * (i + 0.5), x = cx - bw/2;
+    let base = 0;
+    const segs = series.map(se => ({se, v:p[se.key] || 0})).filter(s => s.v > 0);
+    segs.forEach((s, k) => {
+      const y0 = y(base), y1 = y(base + s.v), top = k === segs.length - 1;
+      const h = Math.max(1, y0 - y1 - (k ? 2 : 0)); // 2px de respiro entre segmentos
+      const yy = y0 - (k ? 2 : 0) - h;
+      g += top ? `<path class="${p.cur ? 'cur' : ''}" fill="${s.se.color}" d="${roundTop(x, yy, bw, h, 4)}"/>`
+               : `<rect class="${p.cur ? 'cur' : ''}" fill="${s.se.color}" x="${x}" y="${yy}" width="${bw}" height="${h}"/>`;
+      base += s.v;
+    });
+    if((n - 1 - i) % every === 0) g += `<text class="ax" x="${cx}" y="${H-6}" text-anchor="middle">${p.label}</text>`;
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de barras, ${n} períodos"><rect class="bar-hl" data-role="hl" y="${T}" height="${H-T-B}" width="${slot}" style="display:none"/>${g}
+    <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg><div class="chart-tip"></div>`;
+  const svg = box.querySelector('svg'), tipEl = box.querySelector('.chart-tip'), hl = svg.querySelector('[data-role="hl"]');
+  const show = (ev) => {
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((sx - L) / slot)));
+    hl.setAttribute('x', L + slot * i); hl.style.display = '';
+    tipEl.innerHTML = tip(i); tipEl.style.display = 'block';
+    const px = (L + slot * (i + 0.5)) * r.width / W, half = tipEl.offsetWidth / 2;
+    tipEl.style.left = Math.min(Math.max(px, half), r.width - half) + 'px';
+    tipEl.style.top = (-tipEl.offsetHeight - 4) + 'px';
+  };
+  const hide = () => { hl.style.display = 'none'; tipEl.style.display = 'none'; };
+  svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
+}
+function fmtK(v){ return v >= 1000 ? fmtNum(v/1000) + 'k' : fmtNum(v); }
+function renderHistory(){
+  const body = document.getElementById('hist-body');
+  const ps = histData(histMode);
+  const unit = histMode === 'week' ? 'semana' : 'mês';
+  if(!ps.length){
+    body.innerHTML = '<div class="evo-empty" style="margin-top:4px">Ainda não há treinos registrados. Marque exercícios como feitos, registre séries ou faça o check-in do jiu-jitsu e a tendência aparece aqui.</div>';
+    return;
+  }
+  const connected = (Strava.status() || {}).connected;
+  const closed = ps.filter(p => !p.cur), full = closed.filter(p => !p.partialStart);
+  const done = full.length ? full : closed;
+  const avg = k => done.length ? done.reduce((s, p) => s + p[k], 0) / done.length : null;
+  const cur = ps[ps.length-1];
+  const curNote = histMode === 'week' ? 'Esta semana' : 'Este mês';
+  const fmtAvg = (v, f) => v == null ? '—' : f(v);
+  let html = `<div class="stat-grid three">
+    <div class="stat"><div class="v">${fmtAvg(avg('total'), v => fmtNum(v))}</div><div class="k">treinos por ${unit} (média)</div></div>
+    <div class="stat"><div class="v">${fmtAvg(avg('volume'), v => fmtK(Math.round(v)))}<small>kg</small></div><div class="k">volume por ${unit}</div></div>
+    <div class="stat"><div class="v">${cur.total}</div><div class="k">${curNote.toLowerCase()} até agora</div></div></div>`;
+  if(!done.length) html += `<div class="muted-note">A média aparece quando houver ${histMode === 'week' ? 'uma semana' : 'um mês'} completo com registro.</div>`;
+
+  const legend = [['gym','Musculação'],['bjj','Jiu-jitsu'],['run','Corrida']]
+    .filter(([k]) => k !== 'run' || connected || ps.some(p => p.run))
+    .map(([k, nm]) => `<span><i style="background:${HIST_COLORS[k]}"></i>${nm} <b>${ps.reduce((s, p) => s + p[k], 0)}</b></span>`).join('');
+  html += `<h3>Treinos por ${unit}</h3><div class="hist-legend">${legend}</div><div class="chart-box" id="hc-freq"></div>`;
+  html += `<h3>Volume de musculação (kg × reps)</h3><div class="chart-box" id="hc-vol"></div>`;
+  if(connected){
+    html += `<h3>Corrida (km)</h3><div class="chart-box" id="hc-km"></div>`;
+    html += `<h3>Calorias (Strava, estimadas)</h3><div class="chart-box" id="hc-kcal"></div>`;
+  }
+  html += `<div class="muted-note">${curNote} ainda está em andamento (barra mais clara), então não compare com os períodos fechados.${ps.some(p => p.partialStart && !p.cur) && done === full ? ' A média não conta ' + (histMode === 'week' ? 'a primeira semana' : 'o primeiro mês') + ' com registro, que começou no meio.' : ''} Treinos = dias com musculação + dias com check-in de jiu-jitsu + dias com corrida no Strava.`
+    + (connected ? ' Corrida e calorias vêm só do Strava, e o app importou de lá os 90 dias anteriores à conexão (antes disso fica vazio). Calorias do relógio são estimativa pelo batimento e erram bastante na musculação: servem para ver se subiu ou desceu, não como número exato.' : ' Conecte o Strava (aba Semana) para ver corrida e calorias.')
+    + '</div>';
+  html += `<details class="hist-details"><summary>Ver em tabela</summary><table class="hist-table"><thead><tr><th>${histMode === 'week' ? 'Semana' : 'Mês'}</th><th>Musc.</th><th>BJJ</th>${connected ? '<th>Corr.</th>' : ''}<th>Volume</th>${connected ? '<th>km</th><th>kcal</th>' : ''}</tr></thead><tbody>`
+    + ps.slice().reverse().map(p => `<tr><td>${esc(histMode === 'week' ? p.label : p.long)}${p.cur ? '*' : ''}</td><td>${p.gym}</td><td>${p.bjj}</td>${connected ? '<td>' + p.run + '</td>' : ''}<td>${p.volume ? Math.round(p.volume).toLocaleString('pt-BR') : '–'}</td>${connected ? '<td>' + (p.km ? fmtNum(p.km) : '–') + '</td><td>' + (p.kcalActs ? Math.round(p.kcal).toLocaleString('pt-BR') : '–') + '</td>' : ''}</tr>`).join('')
+    + '</tbody></table><div class="muted-note">* em andamento. Musc., BJJ e Corr. contam dias.</div></details>';
+  body.innerHTML = html;
+
+  const head = p => `<b>${esc(p.long)}</b>${p.cur ? ' <span>· em andamento</span>' : ''}<br>`;
+  barChart(document.getElementById('hc-freq'), ps, [
+      {key:'gym', color:HIST_COLORS.gym}, {key:'bjj', color:HIST_COLORS.bjj}, {key:'run', color:HIST_COLORS.run}],
+    i => { const p = ps[i]; return head(p) + `<span>Musculação</span> ${p.gym} · <span>Jiu</span> ${p.bjj}` + (connected || p.run ? ` · <span>Corrida</span> ${p.run}` : ''); });
+  barChart(document.getElementById('hc-vol'), ps, [{key:'volume', color:HIST_COLORS.gym}],
+    i => { const p = ps[i]; return head(p) + (p.volume ? Math.round(p.volume).toLocaleString('pt-BR') + ' kg' : 'sem carga registrada') + ` <span>· ${p.sets} séries${p.logged < p.sets ? ', ' + (p.sets - p.logged) + ' planejadas' : ''}</span>`; }, fmtK);
+  if(connected){
+    barChart(document.getElementById('hc-km'), ps, [{key:'km', color:HIST_COLORS.run}],
+      i => { const p = ps[i]; return head(p) + (p.runs ? fmtNum(p.km) + ' km <span>· ' + p.runs + ' corrida(s)</span>' : '<span>sem corrida</span>'); });
+    barChart(document.getElementById('hc-kcal'), ps, [{key:'kcal', color:'#9aa0a8'}],
+      i => { const p = ps[i]; return head(p) + (p.kcalActs ? Math.round(p.kcal).toLocaleString('pt-BR') + ' kcal <span>· ' + p.kcalActs + ' de ' + p.acts + ' atividade(s) com kcal</span>' : '<span>sem calorias</span>'); }, fmtK);
+  }
+}
+function setWkTab(v){
+  wkTab = v;
+  document.querySelectorAll('#wk-tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.getElementById('wk-week').hidden = v !== 'week';
+  document.getElementById('wk-hist').hidden = v !== 'hist';
+  if(v === 'hist') renderHistory();
+}
+document.querySelectorAll('#wk-tabs button').forEach(b => b.addEventListener('click', () => setWkTab(b.dataset.v)));
+document.querySelectorAll('#hist-mode button').forEach(b => b.addEventListener('click', () => {
+  histMode = b.dataset.v;
+  document.querySelectorAll('#hist-mode button').forEach(x => x.classList.toggle('on', x === b));
+  renderHistory();
+}));
+function openWeek(){ renderWeek(); weekOverlay.classList.add('show'); if(wkTab === 'hist') renderHistory(); }
 document.getElementById('week-btn').addEventListener('click', () => { weekOffset = 0; openWeek(); Strava.refresh(false); });
 document.getElementById('wk-prev').addEventListener('click', () => { weekOffset--; renderWeek(); });
 document.getElementById('wk-next').addEventListener('click', () => { if(weekOffset < 0){ weekOffset++; renderWeek(); } });
